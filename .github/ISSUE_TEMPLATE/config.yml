@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/artogrulx/tunebox/discussions
+    about: Ask how to do something, or share an idea before it becomes an issue.
+  - name: Security problem
+    url: https://github.com/artogrulx/tunebox/security/advisories/new
+    about: Report a vulnerability privately. Do not open a public issue for it.

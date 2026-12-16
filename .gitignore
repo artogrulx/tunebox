@@ -1,0 +1,22 @@
+# Build output
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/.kotlin/
+
+# Local configuration (SDK path, signing secrets)
+android/local.properties
+android/keystore.properties
+
+# Signing keys must never be committed
+*.jks
+*.keystore
+*.p12
+
+# IDEs and OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

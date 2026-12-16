@@ -1,0 +1,79 @@
+name: Bug report
+description: Something does not work the way it should
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please fill in as much as you can.
+        For security problems, use the private report in the Security tab instead.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where did it happen?
+      options:
+        - Android app
+        - Web (desktop browser)
+        - Web (phone browser)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in Settings (for example 1.0.0), or the commit if you built it yourself.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser or Android version
+      placeholder: "Galaxy J2 Pro, Android 10 / Chrome 124"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Playback
+        - Library and playlists
+        - Discover (online search)
+        - Local file import
+        - Settings
+        - Layout or design
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Discover
+        2. Search for "piano"
+        3. Press play on the first result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or screenshot
+      description: Paste any message shown in the app, or attach a screenshot. Do not paste API keys.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues and found nothing similar.
+          required: true
+        - label: I did not include a Jamendo key or any other secret in this report.
+          required: true

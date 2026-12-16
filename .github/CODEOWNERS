@@ -1,0 +1,6 @@
+# Everything needs review from the maintainer.
+*                    @artogrulx
+
+# The release workflow and signing setup need extra care.
+/.github/workflows/  @artogrulx
+/android/            @artogrulx

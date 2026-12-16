@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A music note in the app's green. -->
+    <path
+        android:fillColor="#FF1DB954"
+        android:pathData="M50,28h6v40h-6z M56,28l16,6v9l-16,-6z M46,59a10,10 0 1,0 0.01,0z" />
+</vector>

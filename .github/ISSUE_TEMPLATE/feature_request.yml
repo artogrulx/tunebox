@@ -1,0 +1,43 @@
+name: Feature request
+description: Suggest something new for Tunebox
+labels: ["enhancement", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem first, then the change you would like. Features must respect the licenses of the music they touch.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like Tunebox to do?
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Which platform?
+      multiple: true
+      options:
+        - Android app
+        - Web player
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: licensing
+    attributes:
+      label: Music sources
+      description: If this adds a new source of music, it must only use openly licensed music with a public API or terms that allow streaming in an app.
+      options:
+        - label: This feature does not add a music source.
+        - label: This feature adds a music source, and I checked its license terms.
