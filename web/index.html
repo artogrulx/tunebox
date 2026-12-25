@@ -3,180 +3,489 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121212">
-<meta name="description" content="Tunebox: a music player for your own songs and openly licensed music from the Internet Archive and Jamendo.">
+<meta name="theme-color" content="#0b0d12">
+<meta name="description" content="Tunebox: a music player for your own songs and for free music from the Internet Archive, Audius, Wikimedia Commons, the Library of Congress and live radio.">
 <title>Tunebox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ffb02e'/%3E%3Cpath d='M9.5 13v6M13.2 9v14M16.9 12v8M20.6 10.5v11' stroke='%231a1200' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<script>
+/* Sets the saved theme and accent before the first paint, so the page never flashes the wrong colors. */
+(function () {
+  try {
+    var d = document.documentElement, t = localStorage.getItem('tunebox.theme') || 'dark', a = localStorage.getItem('tunebox.accent');
+    if (t === 'auto') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    d.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    if (a) d.setAttribute('data-accent', a);
+  } catch (e) { /* storage blocked: the dark default stays */ }
+})();
+</script>
 <style>
-:root{--bg:#121212;--side:#000;--card:#181818;--hover:#282828;--text:#fff;--sub:#b3b3b3;--accent:#1db954;--accent-hi:#1ed760;--line:#2a2a2a;--danger:#f15e6c;--warn:#e8a33d}
+/* Tunebox look. Layout: a left rail and a scrolling stage with a floating player dock beneath them.
+   Phones swap the rail for a bottom bar and the dock for a mini player; the full player slides up over everything. */
+:root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+  --bg:#0b0d12;--bar:rgba(11,13,18,.86);--panel:#11141b;--card:#161a23;--raise:#1f2430;--line:#272d3a;
+  --text:#eef0f5;--sub:#a3aabb;--faint:#7e8699;
+  --acc:#ffb02e;--acc-ink:#1a1200;--acc-rgb:255,176,46;--acc-t-d:#ffc255;--acc-t-l:#955600;
+  --ok:#5fd493;--warn:#f2b14b;--danger:#ff6b7b;
+  --track:rgba(255,255,255,.17);--hover:rgba(255,255,255,.06);
+  --wash-s:52%;--wash-l:30%;--wash-a:.85;
+  --shadow:0 12px 32px rgba(0,0,0,.45);
+  --acc-text:var(--acc-t-d);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f2f3f8;--bar:rgba(242,243,248,.88);--panel:#ffffff;--card:#ffffff;--raise:#eceef4;--line:#dcdfe8;
+  --text:#14171f;--sub:#556074;--faint:#78818f;
+  --ok:#0e7a44;--warn:#9a5a00;--danger:#c4283b;
+  --track:rgba(20,23,31,.16);--hover:rgba(20,23,31,.05);
+  --wash-s:70%;--wash-l:78%;--wash-a:.8;
+  --shadow:0 12px 32px rgba(30,40,70,.16);
+  --acc-text:var(--acc-t-l);
+  color-scheme:light;
+}
+:root[data-accent="green"]{--acc:#1fd160;--acc-ink:#03140a;--acc-rgb:31,209,96;--acc-t-d:#46e07f;--acc-t-l:#0b7a36}
+:root[data-accent="coral"]{--acc:#ff6b57;--acc-ink:#240904;--acc-rgb:255,107,87;--acc-t-d:#ff8f80;--acc-t-l:#b3301d}
+:root[data-accent="sky"]{--acc:#4cb8ff;--acc-ink:#04131f;--acc-rgb:76,184,255;--acc-t-d:#7fcdff;--acc-t-l:#0a639e}
+:root[data-accent="violet"]{--acc:#9b82ff;--acc-ink:#0e0727;--acc-rgb:155,130,255;--acc-t-d:#b8a6ff;--acc-t-l:#5a3bd8}
+
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html,body{height:100%;margin:0}
-body{height:100vh;height:100dvh;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-a{color:#fff}
+body{height:100vh;height:100dvh;background:var(--bg);color:var(--text);font:15px/1.45 var(--font);display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+a{color:var(--acc-text)}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button:focus,[tabindex]:focus,a:focus{outline:none}
+.kbd button:focus,.kbd [tabindex]:focus,.kbd a:focus,.kbd input[type=range]:focus{outline:2px solid var(--acc-text);outline-offset:2px}
+.ico{display:inline-flex;flex-shrink:0}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:block}
+.i.f{fill:currentColor}
 .app{flex:1;display:flex;min-height:0}
 
 /* sidebar */
-.side{width:232px;flex-shrink:0;background:var(--side);padding:20px 8px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
-.brand{font-size:24px;font-weight:800;letter-spacing:-.5px;color:var(--accent);padding:4px 12px 20px}
-.nav{background:none;border:0;color:var(--sub);text-align:left;padding:9px 12px;border-radius:6px;font-weight:600;display:flex;align-items:center;gap:12px;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.nav:hover{color:#fff}
-.nav.on{color:#fff;background:#1a1a1a}
-.nav .ico{width:18px;text-align:center;font-size:16px;flex-shrink:0}
-.pl-nav{padding-left:46px;font-weight:500}
-.label{color:var(--sub);font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:18px 12px 6px}
-.fine-side{color:#666;font-size:11px;padding:16px 12px}
+.side{width:244px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px 14px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 10px 18px;font-weight:800;font-size:21px;letter-spacing:-.02em}
+.logo{width:34px;height:34px;flex-shrink:0;display:block}
+.nav{display:flex;align-items:center;gap:14px;width:100%;height:44px;padding:0 12px;border-radius:12px;color:var(--sub);font-weight:600;position:relative;white-space:nowrap;transition:background .15s,color .15s}
+.nav:hover{color:var(--text);background:var(--hover)}
+.nav.on{color:var(--text);background:rgba(var(--acc-rgb),.13)}
+.nav.on .i{color:var(--acc-text)}
+.nav.on::before{content:"";position:absolute;left:-12px;top:11px;bottom:11px;width:4px;border-radius:0 4px 4px 0;background:var(--acc)}
+.nav-t{overflow:hidden;text-overflow:ellipsis}
+.nav-group{display:flex;flex-direction:column;gap:2px}
+.side-head{display:flex;align-items:center;justify-content:space-between;padding:22px 4px 6px 12px;color:var(--faint);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+.pl-list{display:flex;flex-direction:column;gap:2px}
+.nav.pl-nav{height:42px;font-weight:500;gap:12px;padding:0 10px}
+.pl-dot{width:26px;height:26px;border-radius:7px;flex-shrink:0;background:linear-gradient(135deg,hsl(var(--h),50%,38%),hsl(var(--h2),54%,24%))}
+.side-foot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.fine-side{color:var(--faint);font-size:12px;padding:6px 12px}
 
 /* main */
-main{flex:1;min-width:0;overflow-y:auto;padding:0 28px 32px;background:linear-gradient(#2a2a2a 0,var(--bg) 340px)}
-.topbar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:14px 28px;margin:0 -28px;background:rgba(18,18,18,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.search{flex:1;min-width:0;max-width:440px;background:#242424;border:1px solid transparent;border-radius:500px;padding:10px 16px;outline:none}
-.search:focus{border-color:#fff;background:#2a2a2a}
-.search::placeholder{color:#8a8a8a}
-.icon-btn{background:none;border:0;color:var(--sub);font-size:20px;width:40px;height:40px;border-radius:50%;flex-shrink:0;padding:0}
-.icon-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
-.btn{background:#fff;color:#000;border:1px solid transparent;border-radius:500px;padding:10px 18px;font-weight:700;white-space:nowrap}
-.btn:hover{transform:scale(1.03)}
-.btn.green{background:var(--accent);color:#000}
-.btn.ghost{background:transparent;color:#fff;border-color:#727272}
-.btn.ghost:hover{border-color:#fff}
-.btn.danger{background:var(--danger);color:#000}
-.btn:disabled{opacity:.4;transform:none}
-.page-title{font-size:32px;letter-spacing:-.5px;margin:24px 0 8px}
-.sub{color:var(--sub);margin:0}
-.muted{color:var(--sub)}
-.hero{display:flex;gap:22px;align-items:flex-end;margin-top:20px}
-.kind{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-.hero h1{font-size:44px;letter-spacing:-1px;margin:8px 0 10px;line-height:1.1}
-.cover-big{width:220px;height:220px;flex-shrink:0;border-radius:4px;box-shadow:0 8px 28px rgba(0,0,0,.55);font-size:64px}
+main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:0 32px 40px;background:radial-gradient(900px 340px at 14% -70px,rgba(var(--acc-rgb),.12),transparent 72%)}
+#content.enter{animation:rise .32s cubic-bezier(.2,.8,.2,1) both}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:14px 32px;margin:0 -32px;background:transparent;transition:background .2s,box-shadow .2s}
+.topbar.stuck{background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.mark{display:none;flex-shrink:0;border-radius:11px}
+.mark .logo{width:38px;height:38px}
+.push{margin-left:auto}
+.searchbox{display:flex;align-items:center;gap:10px;flex:1;min-width:0;max-width:460px;height:44px;padding:0 8px 0 16px;border-radius:999px;background:var(--raise);border:1px solid transparent;color:var(--faint);transition:border-color .15s,box-shadow .15s,color .15s}
+.searchbox:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.18);color:var(--text)}
+.searchbox input{flex:1;min-width:0;height:100%;background:none;border:0;color:var(--text)}
+.searchbox input,.searchbox input:focus{outline:none}
+.searchbox input::placeholder{color:var(--faint)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 20px;border-radius:999px;border:1px solid transparent;font-weight:650;white-space:nowrap;background:var(--raise);color:var(--text);transition:transform .12s,background .15s,border-color .15s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--acc);color:var(--acc-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.ghost:hover{background:var(--hover);border-color:var(--faint)}
+.btn.soft:hover{filter:brightness(1.1)}
+.btn.danger{background:var(--danger);color:#26060b}
+:root[data-theme="light"] .btn.danger{color:#fff}
+.btn.sm{height:38px;padding:0 16px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.icon-btn{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--sub);flex-shrink:0;transition:background .15s,color .15s}
+.icon-btn:hover{color:var(--text);background:var(--hover)}
+.icon-btn.sm{width:34px;height:34px}
+.linkbtn{color:var(--acc-text);font-weight:600;font-size:14px}
+.linkbtn:hover{text-decoration:underline}
+.ib{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--sub);position:relative;flex-shrink:0;transition:color .15s,background .15s,transform .12s}
+.ib:hover{color:var(--text)}
+.ib:active{transform:scale(.9)}
+.ib.on{color:var(--acc-text)}
+.ib.heart.on{color:var(--acc)}
+.ib.main{width:46px;height:46px;background:var(--acc);color:var(--acc-ink)}
+.ib.main:hover{color:var(--acc-ink);filter:brightness(1.08)}
+.ib.main .i{width:22px;height:22px}
+.ib .rep1{position:absolute;top:6px;right:5px;font-size:9px;font-weight:800;color:var(--acc-text)}
+.play-big{width:58px;height:58px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 10px 26px rgba(var(--acc-rgb),.32);transition:transform .15s,filter .15s}
+.play-big:hover{transform:scale(1.05);filter:brightness(1.06)}
+.play-big .i{width:26px;height:26px}
+
+/* type */
+.eyebrow.lead-in{margin-top:24px}
+.h-page.tight{margin-top:4px}
+.h-page{font-size:clamp(28px,4.2vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.025em;margin:20px 0 6px}
+.h-hero{font-size:clamp(30px,5.2vw,58px);line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:6px 0 10px;overflow-wrap:anywhere}
+.h-sec{font-size:20px;font-weight:750;letter-spacing:-.01em}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:36px 0 14px}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
+.sub,.muted{color:var(--sub)}
+.lead{color:var(--sub);max-width:64ch;margin-top:4px}
+.meta{color:var(--sub);margin-top:4px}
+.fine{color:var(--faint);font-size:12.5px;margin-top:44px;max-width:70ch}
+.note{color:var(--sub);font-size:13px;margin:10px 0}
+.counts{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--sub);font-size:13px;margin:12px 0 0}
+.counts span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:hsl(var(--h),70%,58%);display:inline-block;flex-shrink:0}
+
+/* art and covers */
+.art{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border-radius:8px;color:rgba(255,255,255,.62);background:linear-gradient(135deg,hsl(var(--h,220),46%,37%),hsl(var(--h2,258),50%,22%))}
+.art.none{background:var(--raise);color:var(--faint)}
+.art .i{width:46%;height:46%;stroke-width:1.5;opacity:.9}
+.art img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.sq{position:relative;display:block;width:100%}
+.sq::before{content:"";display:block;padding-top:100%}
+.sq>.art,.sq>.mos{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
+.mos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.mos .art{border-radius:0;width:100%;height:100%}
+.thumb{width:46px;height:46px;border-radius:9px}
+
+/* hero (library, playlist, album) */
+.hero{position:relative;isolation:isolate;display:flex;gap:28px;align-items:flex-end;padding-top:26px}
+.hero::before{content:"";position:absolute;z-index:-1;left:-32px;right:-32px;top:-160px;bottom:-34px;background:linear-gradient(180deg,hsla(var(--h,40),var(--wash-s),var(--wash-l),var(--wash-a)),transparent)}
+.hero-art{width:clamp(150px,22vw,232px);flex-shrink:0;border-radius:18px;overflow:hidden;box-shadow:0 20px 44px rgba(0,0,0,.42)}
+.hero-txt{min-width:0}
 .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:22px 0}
-.play-big{width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.play-big:hover{transform:scale(1.05)}
-.play-big svg{width:26px;height:26px;fill:#000}
-.section-title{font-size:22px;font-weight:700;margin:34px 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:18px}
-.card{background:var(--card);border-radius:8px;padding:14px;cursor:pointer;min-width:0}
-.card:hover{background:var(--hover)}
-.card .art{width:100%;aspect-ratio:1;min-height:140px;margin-bottom:12px;font-size:42px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.back{margin:18px 0 0}
+.back-link{display:inline-flex;align-items:center;gap:2px;margin-left:-6px}
+
+/* quick tiles, genre tiles, welcome */
+.qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(236px,1fr));gap:12px;margin-top:18px}
+.qa{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);transition:background .15s,border-color .15s,transform .12s}
+.qa:hover{background:var(--raise);border-color:rgba(var(--acc-rgb),.5)}
+.qa:active{transform:scale(.98)}
+.qa-grid.one{grid-template-columns:minmax(0,440px)}
+.qi{width:44px;height:44px;border-radius:13px;background:rgba(var(--acc-rgb),.15);color:var(--acc-text);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qt{display:flex;flex-direction:column;min-width:0}
+.qt b{font-weight:700}
+.qt small{color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gtile{position:relative;overflow:hidden;height:88px;border-radius:16px;padding:14px;color:#fff;font-weight:750;font-size:17px;letter-spacing:-.01em;background:linear-gradient(135deg,hsl(var(--h),56%,38%),hsl(var(--h2),60%,25%));transition:transform .15s,filter .15s}
+.gtile .i{position:absolute;right:-6px;bottom:-10px;width:68px;height:68px;opacity:.26;transform:rotate(-14deg);stroke-width:1.4}
+.welcome{position:relative;overflow:hidden;display:flex;gap:24px;align-items:center;justify-content:space-between;margin-top:20px;padding:30px 32px;border-radius:24px;border:1px solid rgba(var(--acc-rgb),.3);background:linear-gradient(120deg,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),.03) 62%),var(--card)}
+.welcome h2{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:8px}
+.welcome p{color:var(--sub);max-width:48ch}
+.welcome .actions{margin:20px 0 0}
+.wave{display:flex;align-items:center;gap:7px;height:100px;flex-shrink:0;padding-right:12px}
+.wave i{width:9px;border-radius:6px;background:var(--acc);height:var(--b);opacity:.92;transform-origin:50% 50%;animation:wv 1.7s ease-in-out infinite}
+.wave i:nth-child(2n){animation-delay:-.5s}
+.wave i:nth-child(3n){animation-delay:-1.1s}
+.wave i:nth-child(5n){animation-delay:-.2s}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:18px}
+.card{position:relative;min-width:0;padding:12px;border-radius:16px;background:var(--card);border:1px solid transparent;cursor:pointer;transition:background .18s,border-color .18s}
+.card:hover{background:var(--raise)}
+.card .cv{border-radius:11px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.32);margin-bottom:12px}
 .card .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .s{color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.art{position:relative;display:flex;align-items:center;justify-content:center;background:#2a2a2a;overflow:hidden;color:#8a8a8a;border-radius:4px;flex-shrink:0}
-.art img{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;object-fit:cover}
+.cv-play{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.cv-play .i{width:22px;height:22px}
 
 /* track list */
-.thead,.row{display:grid;grid-template-columns:36px minmax(0,3fr) minmax(0,2fr) 96px 36px;gap:14px;align-items:center;padding:8px 12px;border-radius:6px}
-.thead{color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--line);border-radius:0;margin-top:14px;padding-bottom:10px}
-.row{color:var(--sub);cursor:pointer}
-.row:hover{background:rgba(255,255,255,.08)}
-.row.cur .t1{color:var(--accent-hi)}
-.row.off{opacity:.5}
-.row .idx{text-align:center;font-variant-numeric:tabular-nums}
-.row .ti{display:flex;align-items:center;gap:12px;min-width:0}
-.ti-txt{min-width:0}
-.t1{color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
-.t2 em{font-style:normal;color:var(--warn)}
-.row .al{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .dur{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fmt{display:inline-block;font-size:10px;font-weight:700;border:1px solid #555;border-radius:3px;padding:0 4px;margin-right:8px;color:var(--sub);vertical-align:middle}
-.thumb{width:40px;height:40px}
-.more{background:none;border:0;color:var(--sub);font-size:22px;line-height:1;padding:2px 8px;border-radius:50%;justify-self:end}
-.more:hover{color:#fff}
-.empty{color:var(--sub);padding:40px 12px;text-align:center;border:1px dashed #333;border-radius:10px;margin-top:20px}
-.empty-box{text-align:center;padding:48px 24px;background:var(--card);border-radius:12px;margin-top:24px}
-.empty-box .big{font-size:56px;color:var(--accent)}
-.empty-box h2{margin:8px 0 6px;font-size:26px}
-.empty-box p{color:var(--sub);max-width:480px;margin:0 auto 4px}
-.empty-box .actions{justify-content:center}
-.banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#262626;border-left:4px solid var(--warn);padding:12px 16px;border-radius:6px;margin:18px 0}
-.banner.err{border-left-color:var(--danger)}
-.fine{color:#666;font-size:12px;margin-top:40px}
-.note{color:var(--sub);font-size:13px;margin:8px 0}
-.linkbtn{background:none;border:0;color:#fff;text-decoration:underline;padding:0;font-size:inherit}
+.thead,.row{display:grid;grid-template-columns:44px minmax(0,4fr) minmax(0,2fr) 118px 84px;gap:14px;align-items:center;padding:6px 12px}
+.thead{margin-top:8px;padding-bottom:10px;color:var(--faint);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.thead div:nth-child(1){text-align:center}
+.thead div:nth-child(4){text-align:right}
+.list{margin-top:6px}
+.row{min-height:62px;border-radius:12px;color:var(--sub);cursor:pointer;transition:background .12s}
+.row:hover{background:var(--hover)}
+.row.cur{background:rgba(var(--acc-rgb),.10)}
+.row.cur .t1{color:var(--acc-text)}
+.row.off{opacity:.55}
+.idx{display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;color:var(--faint)}
+.idx .pl{display:none;color:var(--text)}
+.idx .pl .i{width:18px;height:18px}
+.eqb{display:none;align-items:flex-end;gap:2px;height:15px}
+.eqb i{width:3px;height:100%;border-radius:2px;background:var(--acc);transform-origin:50% 100%;transform:scaleY(.35);animation:eq 1s ease-in-out infinite;animation-play-state:paused}
+.eqb i:nth-child(2){animation-delay:-.4s}
+.eqb i:nth-child(3){animation-delay:-.75s}
+.playing .eqb i{animation-play-state:running}
+.row.cur .eqb{display:flex}
+.row.cur .idx .n{display:none}
+.ti{display:flex;align-items:center;gap:14px;min-width:0}
+.ti-txt{min-width:0;flex:1}
+.t1{color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{display:flex;align-items:center;gap:8px;min-width:0;margin-top:2px;font-size:13px;color:var(--sub)}
+.t2 .a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.t2 .d{display:none;flex-shrink:0;font-variant-numeric:tabular-nums}
+.t2 em{font-style:normal;color:var(--warn);white-space:nowrap}
+.al{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.dur{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acts{display:flex;align-items:center;justify-content:flex-end}
+.acts .ib{width:36px;height:36px}
+.lic,.fmt{display:inline-flex;align-items:center;flex-shrink:0;height:20px;padding:0 7px;border-radius:6px;border:1px solid var(--line);font-size:10.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap;color:var(--sub);line-height:1}
+.lic.pd{border-color:currentColor;color:var(--ok)}
+.lic.nc{border-color:currentColor;color:var(--warn)}
+.fmt.hi{border-color:rgba(var(--acc-rgb),.55);color:var(--acc-text)}
+.fmt.live{background:var(--acc);border-color:transparent;color:var(--acc-ink)}
+
+/* feedback */
+.banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;margin:16px 0;border-radius:14px;background:rgba(242,177,75,.10);border:1px solid rgba(242,177,75,.34)}
+.banner.err{background:rgba(255,107,123,.10);border-color:rgba(255,107,123,.36)}
+.bt{display:flex;gap:10px;align-items:flex-start;min-width:0;flex:1 1 260px}
+.bt .i{color:var(--warn);margin-top:2px}
+.banner.err .bt .i{color:var(--danger)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--sub);padding:42px 20px;margin-top:18px;border:1px dashed var(--line);border-radius:20px}
+.empty b{color:var(--text);font-size:17px}
+.empty p{max-width:44ch}
+.empty .actions{margin:14px 0 0;justify-content:center}
+.eico{width:54px;height:54px;border-radius:50%;background:var(--raise);color:var(--faint);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.eico .i{width:25px;height:25px}
+.skel{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.skel-row{display:flex;align-items:center;gap:14px;padding:8px 12px}
+.sk{background:var(--raise);border-radius:8px;animation:pulse 1.3s ease-in-out infinite}
+.sk.art-sk{width:46px;height:46px;border-radius:9px;flex-shrink:0}
+.sk.l1{height:13px;width:min(260px,52%)}
+.sk.l2{height:11px;width:min(160px,34%);margin-top:8px}
+.skel-row:nth-child(2n) .sk{animation-delay:-.3s}
+.skel-row:nth-child(3n) .sk{animation-delay:-.6s}
 
 /* discover, settings */
 .dsearch{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
 .dsearch .field{flex:1;min-width:200px;margin:0}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
-.chip{background:#2a2a2a;border:0;color:#fff;padding:8px 14px;border-radius:500px;font-weight:600}
-.chip.on{background:#fff;color:#000}
-.setting{background:var(--card);border-radius:10px;padding:18px 20px;margin-top:16px}
-.setting h3{margin:0 0 6px;font-size:18px}
-.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 2px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 15px;border-radius:999px;background:var(--raise);border:1px solid transparent;color:var(--text);font-weight:600;font-size:14px;white-space:nowrap;flex-shrink:0;transition:background .15s,border-color .15s,color .15s}
+.chip:hover{border-color:var(--line)}
+.chip.on{background:rgba(var(--acc-rgb),.16);border-color:rgba(var(--acc-rgb),.7);color:var(--acc-text)}
+.seg{display:inline-flex;padding:4px;gap:2px;border-radius:999px;background:var(--raise);max-width:100%}
+.seg button{height:34px;padding:0 16px;border-radius:999px;font-weight:650;font-size:14px;color:var(--sub);white-space:nowrap;transition:background .15s,color .15s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--acc);color:var(--acc-ink)}
+.tabs{margin-top:20px}
+.setting{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-top:14px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.set-title{font-size:16px;font-weight:700}
+.setting .sub{margin-top:4px;font-size:14px}
+.setting .seg,.setting .swatches{margin-top:14px}
+.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .inline .field{flex:1;min-width:200px;margin:0}
-.lic{color:var(--sub)}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.swatch{width:38px;height:38px;border-radius:50%;border:3px solid transparent;display:inline-flex;align-items:center;justify-content:center;color:#111;box-shadow:inset 0 0 0 2px var(--card);transition:transform .12s}
+.swatch:hover{transform:scale(1.08)}
+.swatch.on{border-color:var(--text)}
+.swatch .i{width:16px;height:16px;stroke-width:2.6;opacity:0}
+.swatch.on .i{opacity:1}
+.switch{width:52px;height:31px;border-radius:999px;background:var(--track);position:relative;flex-shrink:0;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--acc)}
+.switch[aria-checked="true"]::after{transform:translateX(21px)}
+.srcs{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.srcs li{display:flex;gap:12px;align-items:flex-start}
+.srcs .dot{margin-top:6px}
+.srcs b{display:block}
+.srcs span{display:block;color:var(--sub);font-size:14px}
+dl.credits{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 12px;margin:14px 0 4px}
+dl.credits dt{color:var(--sub)}
+dl.credits dd{margin:0;overflow-wrap:anywhere}
+input[type=range]:disabled{opacity:.4;cursor:default}
 
-/* player bar */
-.player{height:90px;flex-shrink:0;background:#181818;border-top:1px solid #2a2a2a;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:center;gap:16px;padding:0 16px}
-.np{display:flex;align-items:center;gap:12px;min-width:0}
-.np .thumb{width:56px;height:56px}
-.np-txt{min-width:0}
-.np-txt .t2{color:var(--sub)}
-.center{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;width:100%}
-.btns{display:flex;align-items:center;gap:16px}
-.ib{background:none;border:0;color:var(--sub);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;padding:0}
-.ib:hover{color:#fff}
-.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ib.fill svg{fill:currentColor;stroke:none}
-.ib.on{color:var(--accent-hi)}
-.ib.main{background:#fff;color:#000;width:36px;height:36px}
-.ib.main:hover{color:#000;transform:scale(1.06)}
-.ib.main svg{width:18px;height:18px}
-.ib .rep1{position:absolute;top:3px;right:2px;font-size:9px;font-weight:800;color:var(--accent-hi)}
-.seek{display:flex;align-items:center;gap:8px;width:100%;max-width:620px;color:var(--sub);font-size:11px;font-variant-numeric:tabular-nums}
-.seek span{min-width:36px}
-.seek span:last-child{text-align:right}
-.right{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--sub);font-size:12px}
-.vol{width:110px}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;height:14px;margin:0;cursor:pointer;flex:1;min-width:0}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#fff var(--p,0%),#4d4d4d var(--p,0%))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;margin-top:-4px;border:0}
-input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#4d4d4d}
-input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:#fff}
-input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
+/* player dock */
+.dock{flex-shrink:0;position:relative;height:84px;margin:0 12px 12px;padding:0 18px;border-radius:22px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:16px}
+.np{display:flex;align-items:center;gap:14px;min-width:0;border-radius:14px;text-align:left}
+.np-art{display:block;flex-shrink:0}
+.np .thumb{width:56px;height:56px;border-radius:12px}
+.np-txt{display:flex;flex-direction:column;min-width:0}
+.np-txt .t1,.np-txt .t2{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-txt .t2{margin-top:2px}
+.np-wrap{display:flex;align-items:center;gap:6px;min-width:0}
+.center{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.btns{display:flex;align-items:center;gap:10px}
+.seek{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums}
+.seek span{min-width:38px;text-align:right}
+.seek span:last-child{text-align:left}
+.right{display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.vol{width:96px;flex:none}
+.mini-prog{display:none}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;height:22px;margin:0;cursor:pointer;flex:1;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:linear-gradient(to right,var(--acc) var(--p,0%),var(--track) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--text);margin-top:-4.5px;border:0;box-shadow:0 1px 5px rgba(0,0,0,.4);transform:scale(0);transition:transform .15s}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb,input[type=range]:focus::-webkit-slider-thumb{transform:scale(1)}
+input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--text)}
+
+/* full player */
+.nps{position:fixed;left:0;top:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:column;background:var(--bg);transform:translateY(100%);visibility:hidden;transition:transform .42s cubic-bezier(.22,.8,.2,1),visibility 0s linear .42s}
+.nps.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.22,.8,.2,1)}
+.nps-bg{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,hsla(var(--h,40),var(--wash-s),var(--wash-l),var(--wash-a)) 0,var(--bg) 80%)}
+.nps-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 4px}
+.nps-where{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.nps-where span{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+.nps-where b{max-width:60vw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nps-body{position:relative;flex:1;min-height:0;overflow-y:auto;padding:8px 24px calc(30px + env(safe-area-inset-bottom,0px))}
+.nps-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;max-width:1120px;margin:0 auto}
+.nps-main{display:flex;flex-direction:column;gap:20px;width:100%;max-width:480px;margin:0 auto}
+.nps-cover{width:min(100%,440px,44vh);margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.nps-id{display:flex;align-items:center;gap:6px}
+.nps-titles{flex:1;min-width:0}
+.nps-titles h2{font-size:clamp(22px,4.6vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.nps-titles p{color:var(--sub);margin-top:3px;overflow-wrap:anywhere}
+.nps-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--sub);font-size:13px}
+.nps-seek{display:flex;flex-direction:column;gap:2px}
+.nps-times{display:flex;justify-content:space-between;color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums}
+.nps-ctl{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.nps-ctl .ib{width:50px;height:50px}
+.nps-ctl .ib .i{width:24px;height:24px}
+.nps-ctl .ib.main{width:72px;height:72px}
+.nps-ctl .ib.main .i{width:32px;height:32px}
+.nps-vol{display:flex;align-items:center;gap:8px;color:var(--sub)}
+.nps-queue{min-width:0}
+.q-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.q-row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;cursor:pointer;color:var(--sub);transition:background .12s}
+.q-row:hover{background:var(--hover)}
+.q-row .ti-txt{flex:1}
+.q-row .d{font-size:13px;font-variant-numeric:tabular-nums;color:var(--faint);flex-shrink:0}
+.q-row.cur{background:rgba(var(--acc-rgb),.12)}
+.q-row.cur .t1{color:var(--acc-text)}
 
 /* menus, dialogs, feedback */
-.menu{position:fixed;z-index:50;background:#282828;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.6);padding:6px;min-width:220px;display:flex;flex-direction:column}
-.menu button{background:none;border:0;color:#fff;text-align:left;padding:10px 12px;border-radius:4px;font-size:14px}
-.menu button:hover{background:#3e3e3e}
-.modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
-.sheet{background:#282828;border-radius:10px;padding:22px;width:min(420px,100%);box-shadow:0 20px 50px rgba(0,0,0,.6);max-height:80vh;overflow:auto}
-.sheet h3{margin:0 0 6px;font-size:20px}
-.field{width:100%;background:#3a3a3a;border:1px solid #555;border-radius:6px;padding:10px 12px;margin-top:12px;outline:none}
-.field:focus{border-color:#fff}
+.scrim{position:fixed;left:0;top:0;right:0;bottom:0;z-index:55;background:rgba(3,5,10,.5);animation:fade .18s ease-out}
+.menu{position:fixed;z-index:60;min-width:236px;max-width:min(320px,92vw);display:flex;flex-direction:column;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.5);animation:pop .14s ease-out}
+.mi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-size:14.5px;color:var(--text);text-align:left}
+.mi:hover{background:var(--raise)}
+.mi .i{color:var(--sub);width:19px;height:19px}
+.mi.danger,.mi.danger .i{color:var(--danger)}
+.mh{display:none}
+.modal{position:fixed;left:0;top:0;right:0;bottom:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,5,10,.62);animation:fade .16s ease-out}
+.sheet{width:min(440px,100%);max-height:86vh;overflow:auto;padding:24px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.55);animation:pop .18s ease-out}
+.sheet h3{font-size:20px;font-weight:750;letter-spacing:-.01em;margin-bottom:6px}
+.field{width:100%;height:46px;padding:0 14px;margin-top:12px;border-radius:12px;background:var(--raise);border:1px solid var(--line);color:var(--text)}
+textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
+.field:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.18)}
+.field::placeholder{color:var(--faint)}
 .opts{display:flex;flex-direction:column;gap:6px;margin-top:12px}
-.opt{background:#3a3a3a;border:0;text-align:left;padding:12px;border-radius:6px}
-.opt:hover{background:#4a4a4a}
-.btns-row{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
-.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,12px);background:#fff;color:#000;padding:10px 16px;border-radius:6px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70;max-width:90vw;text-align:center}
+.opt{padding:13px 14px;border-radius:12px;background:var(--raise);font-weight:600;transition:background .12s}
+.opt:hover{background:rgba(var(--acc-rgb),.14)}
+.btns-row{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:116px;z-index:90;max-width:min(560px,92vw);padding:11px 18px;border-radius:999px;background:var(--text);color:var(--bg);font-weight:600;font-size:14px;text-align:center;opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .22s,transform .22s;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.drop{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(29,185,84,.18);border:3px dashed var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;z-index:80;pointer-events:none}
+.drop{position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(var(--acc-rgb),.16);pointer-events:none}
+.drop::before{content:"";position:absolute;left:14px;top:14px;right:14px;bottom:14px;border:3px dashed var(--acc);border-radius:22px}
+.drop-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:30px 44px;border-radius:24px;background:var(--panel);box-shadow:var(--shadow);text-align:center}
+.drop-card .eico{width:64px;height:64px;border-radius:50%;background:rgba(var(--acc-rgb),.18);color:var(--acc-text);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.drop-card .eico .i{width:30px;height:30px}
+.drop-card b{font-size:22px;letter-spacing:-.01em}
+.drop-card span.sub{color:var(--sub);font-size:14px}
 .bottomnav{display:none}
+
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes wv{0%,100%{transform:scaleY(.42)}50%{transform:scaleY(1)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+
+/* mouse and trackpad only */
+@media (hover:hover){
+  .card:hover .cv-play{opacity:1;transform:none}
+  .gtile:hover{filter:brightness(1.1);transform:translateY(-2px)}
+  .row:hover .idx .n,.row.cur:hover .eqb{display:none}
+  .row:hover .idx .pl{display:flex}
+}
+@media (hover:hover) and (min-width:761px){
+  .topbar.stuck{background:var(--bar);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+}
+@media (hover:none){
+  input[type=range]::-webkit-slider-thumb{transform:scale(1)}
+}
+
+/* tablets and narrow windows */
+@media (max-width:1023px){
+  .side{width:208px}
+  main{padding:0 24px 36px}
+  .topbar{padding:12px 24px;margin:0 -24px}
+  .hero::before{left:-24px;right:-24px}
+  .thead,.row{grid-template-columns:44px minmax(0,1fr) 112px 80px}
+  .al{display:none}
+  .thead div:nth-child(3){display:none}
+}
+@media (min-width:900px){
+  .nps-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start;gap:56px;padding-top:10px}
+}
 
 /* phones */
 @media (max-width:760px){
-  .side{display:none}
-  main{padding:0 14px 20px}
-  .topbar{padding:12px 14px;margin:0 -14px}
-  .desk{display:none}
-  .thead{display:none}
-  .row{grid-template-columns:minmax(0,1fr) 72px 36px}
-  .row .idx,.row .al{display:none}
+  .side,.desk,.thead,.hide-sm{display:none}
+  main{padding:0 16px 28px}
+  .topbar{margin:0 -16px;padding:10px 16px;gap:8px}
+  .mark{display:block}
+  .searchbox{max-width:none;height:42px}
+  .topbar .btn{width:42px;padding:0}
+  .topbar .btn .lbl{display:none}
+  .h-page{margin-top:14px}
+  .sec-head{margin:30px 0 12px}
+  .qa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qa{flex-direction:column;align-items:stretch;gap:10px;padding:14px;text-align:left}
+  .qt small{white-space:normal}
+  .gtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gtile{height:76px;font-size:16px}
+  .welcome{flex-direction:column;align-items:flex-start;padding:24px 20px}
+  .wave{display:none}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .card{padding:10px}
-  .hero{flex-direction:column;align-items:flex-start}
-  .cover-big{width:200px;height:200px}
-  .hero h1{font-size:30px}
-  .page-title{font-size:26px}
-  .player{height:auto;grid-template-columns:minmax(0,1fr);padding:8px 12px;gap:6px}
-  .right{display:none}
-  .np .thumb{width:44px;height:44px}
-  .toast{bottom:230px}
-  .bottomnav{display:flex;justify-content:space-around;background:#000;border-top:1px solid #222;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}
-  .bottomnav button{background:none;border:0;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;padding:4px 6px}
-  .bottomnav button span{font-size:18px}
-  .bottomnav button.on{color:#fff}
+  .card{padding:10px;border-radius:14px}
+  .hero{gap:16px;padding-top:14px}
+  .hero::before{left:-16px;right:-16px}
+  .hero-art{width:min(34vw,136px);border-radius:14px}
+  .h-hero{font-size:clamp(26px,8vw,34px);margin:4px 0 6px}
+  .actions{gap:10px;margin:18px 0}
+  .actions .btn{padding:0 16px}
+  .welcome .actions{flex-direction:column;align-items:stretch;margin:18px 0 0}
+  .welcome .actions .btn{justify-content:center}
+  .row{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:6px 4px 6px 8px;min-height:64px}
+  .row .idx,.row .al,.row .dur{display:none}
+  .t2 .d{display:inline}
+  .acts .ib{width:40px;height:40px}
+  .setting{padding:18px}
+  .dock{display:flex;align-items:center;gap:4px;height:66px;margin:0 8px 8px;padding:0 6px 0 8px;overflow:hidden}
+  .np-wrap{flex:1;min-width:0}
+  .np .thumb{width:46px;height:46px}
+  .center{flex:none;gap:0}
+  .center .seek,.right{display:none}
+  .btns{gap:0}
+  .ib.main{width:44px;height:44px}
+  .mini-prog{display:block;position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--track)}
+  .mini-prog i{display:block;height:100%;border-radius:inherit;background:var(--acc);transform-origin:0 50%;transform:scaleX(0)}
+  .bottomnav{display:flex;flex-shrink:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bottomnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;font-size:11px;font-weight:650;color:var(--faint)}
+  .bottomnav .bi{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
+  .bottomnav .on{color:var(--text)}
+  .bottomnav .on .bi{background:rgba(var(--acc-rgb),.18);color:var(--acc-text)}
+  .toast{bottom:calc(158px + env(safe-area-inset-bottom,0px))}
+  .nps-body{padding:6px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+  .nps-cover{width:min(100%,360px,40vh)}
+  .scrim{z-index:55}
+  .menu{left:0 !important;right:0;top:auto !important;bottom:0;max-width:none;max-height:82vh;overflow:auto;padding:8px 8px calc(12px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;border-bottom:0;animation:sheet .24s cubic-bezier(.2,.8,.2,1)}
+  .mh{display:flex;align-items:center;gap:14px;padding:10px 12px 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+  .mh .ti-txt .t2{margin-top:2px}
+  .mi{padding:14px 12px;font-size:16px}
+  .modal{align-items:flex-end;padding:0}
+  .sheet{width:100%;max-height:88vh;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;border-bottom:0;animation:sheet .26s cubic-bezier(.2,.8,.2,1)}
+  .chips.scroll{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .chips.scroll::-webkit-scrollbar{display:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .nps-cover{width:min(100%,200px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
 }
 </style>
 </head>
@@ -185,30 +494,34 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
   <aside class="side" id="side"></aside>
   <main id="main">
     <div class="topbar">
-      <input id="search" class="search" type="search" placeholder="Search your songs" autocomplete="off" aria-label="Search your songs">
-      <button class="btn ghost" data-act="add">+ Add music</button>
-      <button class="btn ghost desk" data-act="addfolder">Add folder</button>
-      <button class="icon-btn" data-go="settings" title="Settings" aria-label="Settings">&#9881;</button>
+      <button class="mark" id="mark" data-go="home" aria-label="Tunebox home"></button>
+      <label class="searchbox">
+        <span class="ico" data-icon="search"></span>
+        <input id="search" type="search" placeholder="Search your library" autocomplete="off" aria-label="Search your songs">
+      </label>
+      <button class="btn primary sm push" data-act="add" aria-label="Add music"><span class="ico" data-icon="plus"></span><span class="lbl">Add music</span></button>
+      <button class="btn ghost sm desk" data-act="addfolder"><span class="ico" data-icon="folder"></span><span class="lbl">Add folder</span></button>
+      <button class="icon-btn" data-go="settings" title="Settings" aria-label="Settings"><span class="ico" data-icon="sliders"></span></button>
     </div>
     <div id="content"></div>
   </main>
 </div>
 
-<footer class="player">
-  <div class="np">
-    <div id="npArt" class="art thumb"></div>
-    <div class="np-txt">
-      <div class="t1" id="npTitle">Nothing playing</div>
-      <div class="t2" id="npArtist">Add music to begin</div>
-    </div>
+<footer class="dock" id="dock">
+  <div class="np-wrap">
+    <button class="np" id="npOpen" data-act="np-open" aria-label="Open the full player">
+      <span class="np-art" id="npArt"></span>
+      <span class="np-txt"><span class="t1" id="npTitle">Nothing playing</span><span class="t2" id="npArtist">Add music to begin</span></span>
+    </button>
+    <button class="ib heart hide-sm" id="npHeart" data-heart="" aria-label="Save to library" hidden></button>
   </div>
   <div class="center">
     <div class="btns">
-      <button class="ib" id="bShuffle" title="Shuffle" aria-label="Shuffle"><svg viewBox="0 0 24 24"><path d="M4 7h3l10 10h3M4 17h3l2-2M14 9l2-2h4M17 4l3 3-3 3M17 14l3 3-3 3"/></svg></button>
-      <button class="ib fill" id="bPrev" title="Previous" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12L18 6v12z"/></svg></button>
-      <button class="ib main fill" id="bPlay" title="Play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
-      <button class="ib fill" id="bNext" title="Next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg></button>
-      <button class="ib" id="bRepeat" title="Repeat" aria-label="Repeat"><svg viewBox="0 0 24 24"><path d="M4 12V9a3 3 0 0 1 3-3h11M17 3l3 3-3 3M20 12v3a3 3 0 0 1-3 3H6M7 21l-3-3 3-3"/></svg><span class="rep1" hidden>1</span></button>
+      <button class="ib hide-sm" data-ctl="shuffle" data-icon="shuffle" aria-label="Shuffle" aria-pressed="false"></button>
+      <button class="ib hide-sm" data-ctl="prev" data-icon="prev" aria-label="Previous"></button>
+      <button class="ib main" data-ctl="play" aria-label="Play"></button>
+      <button class="ib" data-ctl="next" data-icon="next" aria-label="Next"></button>
+      <button class="ib hide-sm" data-ctl="repeat" data-icon="repeat" aria-label="Repeat" aria-pressed="false"><span class="rep1" hidden>1</span></button>
     </div>
     <div class="seek">
       <span id="tCur">0:00</span>
@@ -217,24 +530,65 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     </div>
   </div>
   <div class="right">
-    <span>Volume</span>
+    <button class="ib" data-act="np-queue" data-icon="queue" aria-label="Up next" title="Up next"></button>
+    <button class="ib" data-ctl="mute" aria-label="Mute"></button>
     <input id="vol" class="vol" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+    <button class="ib" data-act="np-open" data-icon="chevup" aria-label="Open the full player" title="Open the full player"></button>
   </div>
+  <div class="mini-prog" aria-hidden="true"><i id="miniBar"></i></div>
 </footer>
-<nav class="bottomnav" id="bottom"></nav>
+<nav class="bottomnav" id="bottom" aria-label="Main"></nav>
+
+<section class="nps" id="nps" role="dialog" aria-modal="true" aria-label="Now playing">
+  <div class="nps-bg"></div>
+  <div class="nps-top">
+    <button class="icon-btn" id="npClose" data-act="np-close" data-icon="chevdown" aria-label="Close the full player"></button>
+    <div class="nps-where"><span>Playing from</span><b id="npFrom">Your library</b></div>
+    <button class="icon-btn" id="npMore" data-more="" data-icon="more" aria-label="More options"></button>
+  </div>
+  <div class="nps-body" id="npBody">
+    <div class="nps-grid">
+      <div class="nps-main">
+        <span class="nps-cover sq" id="npCover"></span>
+        <div class="nps-id">
+          <div class="nps-titles"><h2 id="npT1"></h2><p id="npT2"></p></div>
+          <button class="ib heart" id="npHeart2" data-heart="" aria-label="Save to library" hidden></button>
+        </div>
+        <div class="nps-badges" id="npBadges"></div>
+        <div class="nps-seek">
+          <input id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+          <div class="nps-times"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
+        </div>
+        <div class="nps-ctl">
+          <button class="ib" data-ctl="shuffle" data-icon="shuffle" aria-label="Shuffle" aria-pressed="false"></button>
+          <button class="ib" data-ctl="prev" data-icon="prev" aria-label="Previous"></button>
+          <button class="ib main" data-ctl="play" aria-label="Play"></button>
+          <button class="ib" data-ctl="next" data-icon="next" aria-label="Next"></button>
+          <button class="ib" data-ctl="repeat" data-icon="repeat" aria-label="Repeat" aria-pressed="false"><span class="rep1" hidden>1</span></button>
+        </div>
+        <div class="nps-vol hide-sm">
+          <button class="ib" data-ctl="mute" aria-label="Mute"></button>
+          <input id="npVol" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+        </div>
+      </div>
+      <div class="nps-queue" id="npQueue"></div>
+    </div>
+  </div>
+</section>
 
 <input id="fileIn" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.oga,.opus" multiple hidden>
 <input id="dirIn" type="file" webkitdirectory directory multiple hidden>
-<div id="menu" class="menu" hidden></div>
+<div id="scrim" class="scrim" hidden></div>
+<div id="menu" class="menu" role="menu" hidden></div>
 <div id="modal" class="modal" hidden></div>
-<div id="toast" class="toast"></div>
-<div id="drop" class="drop" hidden>Drop songs to add them</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="drop" class="drop" hidden><div class="drop-card"><span class="eico" data-icon="note"></span><b>Drop songs to add them</b><span class="sub">MP3, FLAC, M4A, WAV and more. Your files stay on this device.</span></div></div>
 
 <script>
 (() => {
   'use strict';
 
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
 
   /* ---------- helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -254,15 +608,92 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
   const shuffleArr = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
-  const ICON = {
-    play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
-    pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+  /* ---------- icons: one set, drawn on a 24px grid ---------- */
+  const PATHS = {
+    home: '<path d="M3.5 10.6 12 3.6l8.5 7"/><path d="M5.6 9.4V20h4.9v-5.6h3V20h4.9V9.4"/>',
+    search: '<circle cx="11" cy="11" r="6.6"/><path d="m20 20-4.2-4.2"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+    radio: '<circle cx="12" cy="12" r="1.9"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/>',
+    library: '<path d="M5 4v16M10 4v16"/><path d="m14.4 5.4 4.1-1 3.1 14.5-4.1 1z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    sliders: '<path d="M4 7h9.7M18.3 7H20M4 17h1.7M10.3 17H20"/><circle cx="16" cy="7" r="2.3"/><circle cx="8" cy="17" r="2.3"/>',
+    heart: '<path d="M12 20s-7.6-4.6-7.6-10.3A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.6 2.6C19.6 15.4 12 20 12 20z"/>',
+    more: '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>',
+    chevdown: '<path d="m6 9 6 6 6-6"/>',
+    chevup: '<path d="m6 15 6-6 6 6"/>',
+    chevleft: '<path d="m15 6-6 6 6 6"/>',
+    queue: '<path d="M4 6h16M4 12h10M4 18h7"/><path d="m16.5 14.6 4 2.9-4 2.9z"/>',
+    volume: '<path d="M4 9.6v4.8h3.6L12 18.4V5.6L7.6 9.6z"/><path d="M15.6 9.2a4.2 4.2 0 0 1 0 5.6M18.2 6.6a8 8 0 0 1 0 10.8"/>',
+    mute: '<path d="M4 9.6v4.8h3.6L12 18.4V5.6L7.6 9.6z"/><path d="m16 9.6 4.6 4.8M20.6 9.6 16 14.4"/>',
+    shuffle: '<path d="M16 4h4v4M20 4 4 20M16 20h4v-4M20 20l-5.4-5.4M4 4l5.4 5.4"/>',
+    repeat: '<path d="m17 3 3 3-3 3"/><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20"/><path d="m7 21-3-3 3-3"/><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H4"/>',
+    prev: '<path d="M6.5 5.5v13M18 6l-9 6 9 6z"/>',
+    next: '<path d="M17.5 5.5v13M6 6l9 6-9 6z"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    pause: '<path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/>',
+    note: '<path d="M9 17.5V5.4l10-2v12.1"/><circle cx="6.4" cy="17.6" r="2.6"/><circle cx="16.4" cy="15.6" r="2.6"/>',
+    disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/>',
+    folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h3.9l2 2.4h7.1a2 2 0 0 1 2 2v7.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    check: '<path d="m5 12.6 4.5 4.5L19 7.6"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    trash: '<path d="M4.5 7h15M10 11v5.5M14 11v5.5M6.5 7l.9 11.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L17.5 7M9.5 7V4.5h5V7"/>',
+    edit: '<path d="m4.5 19.5.9-4L16.6 4.3a2.1 2.1 0 0 1 3 3L8.4 18.6z"/>',
+    listplus: '<path d="M4 6h12M4 12h8M4 18h6M17 14v6M14 17h6"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/>',
+    eyeoff: '<path d="m4 4 16 16"/><path d="M9.8 6.3A9 9 0 0 1 12 6c4.6 0 7.6 3.8 8.6 6a14 14 0 0 1-2.4 3.3M6.4 8C4.7 9.4 3.6 11.1 3.4 12c1 2.2 4 6 8.6 6a9 9 0 0 0 3.2-.6"/><path d="M10.1 10.1a2.7 2.7 0 0 0 3.8 3.8"/>',
+    dot: '<circle cx="12" cy="12" r="2"/>'
   };
+  const FILLED = ['play', 'pause', 'prev', 'next', 'more'];
+  const icon = (name, cls = '') => `<svg class="i${FILLED.includes(name) ? ' f' : ''}${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${PATHS[name] || ''}</svg>`;
+  const LOGO = '<svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="var(--acc)"/><path d="M9.5 13v6M13.2 9v14M16.9 12v8M20.6 10.5v11" stroke="var(--acc-ink)" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+
+  /* ---------- colors: every song, playlist and genre gets its own hue ---------- */
+  const hash = (s) => { let h = 7; s = String(s || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
+  const hueOf = (seed) => hash(seed) % 360;
+  const hueVars = (h) => `--h:${h};--h2:${(h + 38) % 360}`;
+  const seedOf = (t) => (t ? `${t.album || t.title || t.name || ''}|${t.artist || ''}` : '');
+  const GENRE_HUE = { rock: 8, pop: 330, hiphop: 268, electronic: 192, jazz: 34, classical: 214, folk: 96, blues: 228, country: 26, metal: 350, punk: 318, rnb: 292, reggae: 138, latin: 14, ambient: 172, world: 52 };
+  const SRC_HUE = { ia: 28, au: 280, wc: 205, loc: 350, rb: 150, jm: 330 };
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || `${one}s`)}`;
+  const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
+
+  // A compact license label for the chips in song lists. The full text is in Credits.
+  function licShort(t) {
+    const s = String((t && t.license) || '').trim();
+    if (!s || t.live) return { text: '', cls: '' };
+    if (/^CC0/i.test(s)) return { text: 'CC0', cls: ' pd' };
+    if (/^public domain/i.test(s)) return { text: 'Public domain', cls: ' pd' };
+    if (/^audius/i.test(s)) return { text: 'Audius', cls: '' };
+    const text = s.replace(/^creative commons\s*/i, 'CC ').replace(/\s+v?\d+(\.\d+)*(\s.*)?$/i, '').trim();
+    return { text: text.length > 18 ? `${text.slice(0, 17)}…` : text, cls: t.nc ? ' nc' : '' };
+  }
+  const hiRes = (t) => /flac|wav|alac/i.test((t && t.format) || '');
+
+  /* ---------- look: theme and accent color ---------- */
+  const THEME_KEY = 'tunebox.theme';
+  const ACCENT_KEY = 'tunebox.accent';
+  const ACCENTS = [['amber', 'Amber', '#ffb02e'], ['green', 'Green', '#1fd160'], ['coral', 'Coral', '#ff6b57'], ['sky', 'Sky', '#4cb8ff'], ['violet', 'Violet', '#9b82ff']];
+  const getTheme = () => { const v = localStorage.getItem(THEME_KEY); return v === 'light' || v === 'auto' ? v : 'dark'; };
+  const getAccent = () => { const v = localStorage.getItem(ACCENT_KEY); return ACCENTS.some((a) => a[0] === v) ? v : 'amber'; };
+  function applyLook() {
+    const theme = getTheme();
+    const light = theme === 'light' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches);
+    const root = document.documentElement;
+    root.setAttribute('data-theme', light ? 'light' : 'dark');
+    root.setAttribute('data-accent', getAccent());
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', light ? '#f2f3f8' : '#0b0d12');
+  }
 
   /* ---------- online sources ---------- */
-  const SOURCE_NAME = { ia: 'Internet Archive', jm: 'Jamendo' };
+  // Internet Archive, Audius, Wikimedia Commons, the Library of Congress and the Radio Browser directory all work
+  // without an account or an API key. Jamendo is optional and uses the listener's own key.
+  const SOURCE_NAME = { ia: 'Internet Archive', au: 'Audius', wc: 'Wikimedia Commons', loc: 'Library of Congress', rb: 'Radio Browser', jm: 'Jamendo' };
   const JAM_KEY = 'tunebox.jamendoKey';
   const QUALITY_KEY = 'tunebox.quality';
+  const NC_KEY = 'tunebox.nc';
+  const HIDDEN_KEY = 'tunebox.hidden';
   // Internet Archive file formats, best first. 'best' prefers lossless; 'smaller' prefers 128 kbps MP3 for mobile data.
   const IA_RANK = {
     best: ['Flac', 'VBR MP3', '320Kbps MP3', '256Kbps MP3', '192Kbps MP3', '128Kbps MP3', 'Ogg Vorbis'],
@@ -270,15 +701,33 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
   };
   const getJamKey = () => (localStorage.getItem(JAM_KEY) || '').trim();
   const getQuality = () => (localStorage.getItem(QUALITY_KEY) === 'smaller' ? 'smaller' : 'best');
+  const getNC = () => localStorage.getItem(NC_KEY) !== 'off';   // 'off' hides songs under non-commercial (NC) licenses
 
-  function licenseLabel(url) {
-    if (!url) return 'Open license';
-    const s = String(url).toLowerCase();
-    if (s.includes('publicdomain/zero')) return 'CC0 (public domain)';
-    if (s.includes('publicdomain')) return 'Public domain';
-    const m = s.match(/licenses\/([a-z-]+)\/([\d.]+)/);
-    if (m) return `CC ${m[1].toUpperCase()} ${m[2]}`;
-    return 'Open license';
+  // Songs the listener hid from search results and radio lists.
+  const hiddenKeys = new Set();
+  try { JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]').forEach((k) => hiddenKeys.add(String(k))); } catch (e) { /* start with none hidden */ }
+  const saveHidden = () => { try { localStorage.setItem(HIDDEN_KEY, JSON.stringify([...hiddenKeys].slice(-2000))); } catch (e) { /* storage full */ } };
+
+  const webUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : '');
+  const httpsOnly = (u) => (typeof u === 'string' && /^https:\/\//i.test(u.trim()) ? u.trim() : '');
+  const listOf = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]);
+  const textOf = (v) => { const x = listOf(v)[0]; return x == null ? '' : String(x).trim(); };
+  // Text from an HTML snippet (Commons credits), read without running or loading anything inside it.
+  const plain = (html) => {
+    if (!html) return '';
+    try { return (new DOMParser().parseFromString(String(html), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim(); }
+    catch (e) { return String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+  };
+
+  const CC_URL = /^https?:\/\/creativecommons\.org\/(licenses|publicdomain)\//i;
+  function licInfo(url) {
+    const s = String(url || '');
+    const m = s.toLowerCase().match(/licenses\/([a-z-]+)\/([\d.]+)/);
+    let label = 'Open license';
+    if (/publicdomain\/zero/i.test(s)) label = 'CC0 (public domain)';
+    else if (/publicdomain/i.test(s)) label = 'Public domain';
+    else if (m) label = `CC ${m[1].toUpperCase()} ${m[2]}`;
+    return { label, nc: !!m && /(^|-)nc(-|$)/.test(m[1]) };
   }
 
   function parseLength(v) {
@@ -289,55 +738,380 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     return parts.reduce((s, p) => s * 60 + p, 0);
   }
 
-  async function fetchJSON(url, name) {
-    let r;
-    try { r = await fetch(url); }
-    catch (e) { throw new Error(`Could not reach ${name}. Check your internet connection.`); }
-    if (!r.ok) throw new Error(`${name} answered with an error (${r.status}).`);
-    return r.json();
+  // One shape for every online song, whatever its source. Links that are not plain web addresses are dropped.
+  const mkTrack = (o) => ({
+    type: 'remote', name: o.title, title: '', artist: '', album: '', duration: 0, format: '', added: Date.now(), linked: true, saved: false, bad: false,
+    url: null, cover: '', license: '', licenseUrl: '', nc: false, infoUrl: '', note: '', year: '', live: false,
+    ...o,
+    cover: httpsOnly(o.cover), infoUrl: webUrl(o.infoUrl), licenseUrl: webUrl(o.licenseUrl)
+  });
+
+  /* ---------- genres ---------- */
+  // How each genre is asked for at each source. null means that source has nothing for the genre.
+  const GENRES = [
+    { id: 'rock',       label: 'Rock',       ia: ['rock'],                     au: 'Rock',        wc: 'Audio files of rock music',       loc: null,        rb: ['rock'],                     jm: 'rock' },
+    { id: 'pop',        label: 'Pop',        ia: ['pop'],                      au: 'Pop',         wc: 'Audio files of pop music',        loc: 'popular',   rb: ['pop'],                      jm: 'pop' },
+    { id: 'hiphop',     label: 'Hip hop',    ia: ['hip hop', 'hiphop', 'rap'], au: 'Hip-Hop/Rap', wc: 'Audio files of hip hop music',    loc: null,        rb: ['hip hop', 'rap', 'hiphop'], jm: 'hiphop' },
+    { id: 'electronic', label: 'Electronic', ia: ['electronic', 'electronica'], au: 'Electronic', wc: 'Audio files of electronic music', loc: null,        rb: ['electronic', 'electro'],    jm: 'electronic' },
+    { id: 'jazz',       label: 'Jazz',       ia: ['jazz'],                     au: 'Jazz',        wc: 'Audio files of jazz music',       loc: 'jazz',      rb: ['jazz'],                     jm: 'jazz' },
+    { id: 'classical',  label: 'Classical',  ia: ['classical'],                au: 'Classical',   wc: 'Audio files of classical music',  loc: 'classical', rb: ['classical'],                jm: 'classical' },
+    { id: 'folk',       label: 'Folk',       ia: ['folk'],                     au: 'Folk',        wc: 'Audio files of folk music',       loc: 'folk',      rb: ['folk'],                     jm: 'folk' },
+    { id: 'blues',      label: 'Blues',      ia: ['blues'],                    au: 'Blues',       wc: 'Audio files of blues',            loc: 'blues',     rb: ['blues'],                    jm: 'blues' },
+    { id: 'country',    label: 'Country',    ia: ['country'],                  au: 'Country',     wc: 'Audio files of country music',    loc: null,        rb: ['country'],                  jm: 'country' },
+    { id: 'metal',      label: 'Metal',      ia: ['metal'],                    au: 'Metal',       wc: null,                              loc: null,        rb: ['metal'],                    jm: 'metal' },
+    { id: 'punk',       label: 'Punk',       ia: ['punk'],                     au: 'Punk',        wc: null,                              loc: null,        rb: ['punk'],                     jm: 'punk' },
+    { id: 'rnb',        label: 'R&B / Soul', ia: ['rnb', 'r&b', 'soul'],       au: 'R&B/Soul',    wc: null,                              loc: null,        rb: ['rnb', 'soul'],              jm: 'rnb' },
+    { id: 'reggae',     label: 'Reggae',     ia: ['reggae'],                   au: 'Reggae',      wc: 'Audio files of reggae',           loc: null,        rb: ['reggae'],                   jm: 'reggae' },
+    { id: 'latin',      label: 'Latin',      ia: ['latin'],                    au: 'Latin',       wc: 'Audio files of flamenco music',   loc: null,        rb: ['latin'],                    jm: 'latin' },
+    { id: 'ambient',    label: 'Ambient',    ia: ['ambient'],                  au: 'Ambient',     wc: null,                              loc: null,        rb: ['ambient'],                  jm: 'ambient' },
+    { id: 'world',      label: 'World',      ia: ['world'],                    au: 'World',       wc: 'Audio files of world music',      loc: 'ethnic',    rb: ['world'],                    jm: 'world' }
+  ];
+  // Radio has two extra choices: what is most listened to overall, and the Top 40 tag.
+  const RADIO_GENRES = [{ id: 'top40', label: 'Top 40', rb: ['top 40'] }, { id: 'popular', label: 'Most popular', rb: [] }]
+    .concat(GENRES.map((g) => ({ id: g.id, label: g.label, rb: g.rb })));
+
+  /* ---------- network: cache, spacing and back-off ---------- */
+  const netCache = new Map();
+  const lanes = {};
+  const TIMEOUT = { loc: 40000 };   // milliseconds to wait for an answer (the Library is often slow)
+  const SPACING = { wc: 350, loc: 3300 };   // least milliseconds between calls to one source (the Library allows about 20 a minute)
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // Fetches JSON. Answers are cached for `ttl` milliseconds (0 = never). Busy or failing sources are retried a little,
+  // then left alone for a minute so the app does not hammer them.
+  async function getJSON(url, src, ttl = 600000, lane = src) {
+    const hit = netCache.get(url);
+    if (ttl && hit && Date.now() - hit.t < ttl) return hit.v;
+    const name = SOURCE_NAME[src] || 'The music source';
+    if (navigator.onLine === false) throw new Error('You are offline. Check your internet connection.');
+    const L = lanes[lane] || (lanes[lane] = { next: 0, fails: 0, until: 0 });
+    if (Date.now() < L.until) throw new Error(`${name} is busy. Try again in a minute.`);
+    let problem = `${name} did not answer.`;
+    const slow = `${name} is taking too long. Try again in a moment.`;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const at = Math.max(Date.now(), L.next);
+      L.next = at + (SPACING[src] || 0);
+      if (at > Date.now()) await sleep(at - Date.now());
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), TIMEOUT[src] || 20000);   // covers the answer and reading it
+      try {
+        let r;
+        try { r = await fetch(url, { signal: ctl.signal }); }
+        catch (e) {
+          if (ctl.signal.aborted) { problem = slow; break; }
+          problem = `Could not reach ${name}. Check your internet connection.`;
+          await sleep(600 * (attempt + 1) + Math.random() * 400);
+          continue;
+        }
+        if (r.ok) {
+          let v;
+          try { v = await r.json(); }
+          catch (e) {
+            if (ctl.signal.aborted) { problem = slow; break; }
+            throw new Error(`${name} sent an answer Tunebox could not read.`);
+          }
+          L.fails = 0;
+          if (ttl) {
+            netCache.set(url, { t: Date.now(), v });
+            if (netCache.size > 120) netCache.delete(netCache.keys().next().value);
+          }
+          return v;
+        }
+        if (r.status === 429 || r.status >= 500) {
+          problem = r.status === 429 ? `${name} says there were too many requests. Wait a moment and try again.` : `${name} had a problem (${r.status}).`;
+          if (r.status === 429 && src === 'loc') { L.until = Date.now() + 300000; break; }   // the Library blocks for a long time after too many calls
+          const ra = parseFloat(r.headers.get('retry-after'));
+          await sleep(Math.min(8000, (isFinite(ra) ? ra * 1000 : 900 * Math.pow(2, attempt)) + Math.random() * 400));
+          continue;
+        }
+        throw new Error(`${name} answered with an error (${r.status}).`);
+      } finally { clearTimeout(timer); }
+    }
+    if (++L.fails >= 3) L.until = Date.now() + 60000;
+    throw new Error(problem);
   }
 
-  async function searchIA(q, limit = 25) {
-    const words = q.replace(/[^\p{L}\p{N} ']+/gu, ' ').trim();
-    if (!words) return [];
-    const params = new URLSearchParams();
-    params.set('q', `(title:(${words}) OR creator:(${words})) AND mediatype:audio AND licenseurl:(*creativecommons* OR *publicdomain*) AND format:(*MP3* OR Flac OR "Ogg Vorbis")`);
-    ['identifier', 'title', 'creator', 'licenseurl', 'date'].forEach((f) => params.append('fl[]', f));
-    params.set('rows', String(limit));
-    params.set('page', '1');
-    params.set('output', 'json');
-    params.set('sort[]', 'downloads desc');
-    const j = await fetchJSON('https://archive.org/advancedsearch.php?' + params.toString(), 'Internet Archive');
-    const docs = (j.response && j.response.docs) || [];
-    return docs.map((d) => {
-      const id = d.identifier;
-      const title = Array.isArray(d.title) ? d.title[0] : d.title;
-      const creator = Array.isArray(d.creator) ? d.creator.join(', ') : (d.creator || '');
-      return {
-        key: 'ia:' + id, type: 'remote', source: 'ia', srcId: id,
-        name: title || id, title: title || id, artist: creator, album: '', duration: 0, format: '',
-        added: Date.now(), linked: true, saved: false, bad: false, url: null,
-        cover: `https://archive.org/services/img/${encodeURIComponent(id)}`,
-        license: licenseLabel(d.licenseurl), licenseUrl: d.licenseurl || '',
-        infoUrl: `https://archive.org/details/${encodeURIComponent(id)}`
-      };
+  /* ----- Internet Archive ----- */
+  // Only these collections are searched, and only items whose license is a Creative Commons or public-domain notice.
+  const IA_COLLECTIONS = 'netlabels OR jamendo-albums OR freemusicarchive OR opensource_audio';
+  const iaDownload = (id, file) => `https://archive.org/download/${encodeURIComponent(id)}/${String(file).split('/').map(encodeURIComponent).join('/')}`;
+
+  // A search result is an item (usually an album). Opening it lists its songs.
+  function iaItem(d) {
+    const id = d.identifier;
+    const lic = licInfo(textOf(d.licenseurl));
+    return mkTrack({
+      key: 'iaitem:' + id, isItem: true, source: 'ia', srcId: id, title: textOf(d.title) || id, artist: listOf(d.creator).join(', '),
+      cover: `https://archive.org/services/img/${encodeURIComponent(id)}`,
+      license: lic.label, licenseUrl: textOf(d.licenseurl), nc: lic.nc,
+      infoUrl: `https://archive.org/details/${encodeURIComponent(id)}`, year: d.year ? String(d.year) : '',
+      note: 'The Internet Archive shows the license that the uploader declared. It does not check it.'
     });
   }
 
-  function jamTrack(x) {
-    return {
-      key: 'jm:' + x.id, type: 'remote', source: 'jm', srcId: String(x.id),
-      name: x.name, title: x.name, artist: x.artist_name || '', album: x.album_name || '',
-      duration: +x.duration || 0, format: 'mp3', added: Date.now(), linked: true, saved: false, bad: false,
-      url: x.audio || null, cover: x.image || '',
-      license: licenseLabel(x.license_ccurl), licenseUrl: x.license_ccurl || '',
-      infoUrl: x.shareurl || `https://www.jamendo.com/track/${x.id}`
-    };
+  async function searchIA({ q, genre }) {
+    const words = String(q || '').replace(/[^\p{L}\p{N} ']+/gu, ' ').replace(/\s+/g, ' ').trim();
+    const clauses = [`collection:(${IA_COLLECTIONS})`, 'mediatype:audio', 'licenseurl:*creativecommons.org*', 'format:(*MP3* OR Flac OR "Ogg Vorbis")'];
+    if (words) clauses.push(`(title:(${words}) OR creator:(${words}) OR subject:(${words}))`);
+    if (genre) clauses.push(`subject:(${genre.ia.map((s) => `"${s}"`).join(' OR ')})`);
+    const params = new URLSearchParams();
+    params.set('q', clauses.join(' AND '));
+    ['identifier', 'title', 'creator', 'licenseurl', 'year'].forEach((f) => params.append('fl[]', f));
+    params.set('rows', '40');
+    params.set('page', '1');
+    params.set('output', 'json');
+    if (!words) params.set('sort[]', 'downloads desc');
+    const j = await getJSON('https://archive.org/advancedsearch.php?' + params.toString(), 'ia', words ? 600000 : 1800000);
+    return ((j.response && j.response.docs) || []).filter((d) => CC_URL.test(textOf(d.licenseurl))).map(iaItem);
   }
 
-  async function searchJM(q, key, limit = 25) {
-    const params = new URLSearchParams({ client_id: key, format: 'json', limit: String(limit), search: q, audioformat: 'mp32', imagesize: '300' });
-    const j = await fetchJSON('https://api.jamendo.com/v3.0/tracks/?' + params.toString(), 'Jamendo');
+  // The songs of one item: one file format for the whole item, in track order.
+  async function iaTracks(it) {
+    const j = await getJSON(`https://archive.org/metadata/${encodeURIComponent(it.srcId)}`, 'ia', 1800000);
+    const files = (Array.isArray(j.files) ? j.files : []).filter((f) => f && f.name);
+    const best = IA_RANK[getQuality()].find((fm) => files.some((f) => f.format === fm));
+    if (!best) throw new Error('This Internet Archive item has no playable audio file.');
+    return files.filter((f) => f.format === best)
+      .sort((a, b) => (parseInt(a.track, 10) || 9999) - (parseInt(b.track, 10) || 9999) || String(a.name).localeCompare(String(b.name), undefined, { numeric: true }))
+      .slice(0, 300)
+      .map((f) => {
+        const len = parseLength(f.length);
+        return mkTrack({
+          key: `ia:${it.srcId}/${f.name}`, source: 'ia', srcId: it.srcId, file: f.name,
+          title: String(f.title || '').trim() || fromFilename(String(f.name).split('/').pop()).title,
+          artist: String(f.creator || '').trim() || it.artist, album: String(f.album || '').trim() || it.title,
+          // Some Internet Archive items report milliseconds; no single song is longer than 10 hours.
+          duration: len > 36000 ? len / 1000 : len, format: extOf(f.name), url: iaDownload(it.srcId, f.name),
+          cover: it.cover, license: it.license, licenseUrl: it.licenseUrl, nc: it.nc, infoUrl: it.infoUrl, year: it.year, note: it.note
+        });
+      });
+  }
+
+  // Songs saved with version 1.0 have no file name yet. Find the best file for them the first time they play.
+  async function resolveLegacyIA(t) {
+    const j = await getJSON(`https://archive.org/metadata/${encodeURIComponent(t.srcId)}`, 'ia', 1800000);
+    const ranks = IA_RANK[getQuality()];
+    let best = null, rank = Infinity;
+    (Array.isArray(j.files) ? j.files : []).forEach((f) => {
+      const i = ranks.indexOf(f.format);
+      if (i !== -1 && i < rank) { best = f; rank = i; }
+    });
+    if (!best) throw new Error('This Internet Archive item has no playable audio file.');
+    t.url = iaDownload(t.srcId, best.name);
+    t.format = extOf(best.name);
+    const len = parseLength(best.length);
+    if (len) t.duration = len > 36000 ? len / 1000 : len;
+  }
+
+  /* ----- Audius ----- */
+  const AUDIUS = 'https://api.audius.co/v1';
+  // The stream address redirects to a signed link that lasts only a few minutes, so it is asked for fresh each time a song starts.
+  const auStream = (id) => `${AUDIUS}/tracks/${encodeURIComponent(id)}/stream`;
+  const auPlayable = (x) => !!x && !!x.id && x.is_streamable !== false && !x.is_delete && !x.is_unlisted &&
+    !(x.access && x.access.stream === false) && !x.is_stream_gated && !x.stream_conditions;
+
+  function auTrack(x) {
+    const art = x.artwork || {};
+    return mkTrack({
+      key: 'au:' + x.id, source: 'au', srcId: String(x.id), title: x.title || 'Untitled', artist: (x.user && x.user.name) || '',
+      album: x.genre || '', duration: +x.duration || 0, format: 'mp3', url: auStream(x.id),
+      cover: art['480x480'] || art['150x150'] || art['1000x1000'] || '',
+      license: 'Audius Open Music License', licenseUrl: 'https://openaudiofoundation.org/open-music-license.pdf',
+      infoUrl: String(x.permalink || '').startsWith('/') ? 'https://audius.co' + x.permalink : 'https://audius.co',
+      year: String(x.release_date || '').slice(0, 4),
+      note: 'Streams from Audius under its Open Music License. The artist keeps all rights and can opt out of third-party players.'
+    });
+  }
+
+  async function searchAU({ q, genre }) {
+    if (genre && !genre.au) return [];
+    const p = new URLSearchParams({ limit: '30' });
+    if (genre) p.set('genre', genre.au);
+    if (q) p.set('query', q);
+    const j = await getJSON(`${AUDIUS}/tracks/${q ? 'search' : 'trending'}?${p}`, 'au', 300000);
+    return (j.data || []).filter(auPlayable).map(auTrack);
+  }
+
+  /* ----- Wikimedia Commons ----- */
+  const WC_API = 'https://commons.wikimedia.org/w/api.php';
+  const WC_EXT = ['ogg', 'oga', 'opus', 'mp3', 'flac', 'wav'];
+
+  function wcTrack(pg, browsing) {
+    const ii = pg.imageinfo && pg.imageinfo[0];
+    if (!ii || ii.mediatype !== 'AUDIO') return null;
+    const url = httpsOnly(String(ii.url || '').split('?')[0]);
+    const ext = extOf(url);
+    if (!url || !WC_EXT.includes(ext)) return null;                    // leaves out MIDI files and anything unusual
+    if (browsing && ii.duration && ii.duration < 20) return null;     // browsing should not fill up with short samples
+    const em = ii.extmetadata || {};
+    const val = (k) => plain(em[k] && em[k].value);
+    const fileTitle = String(pg.title || '').replace(/^File:/, '').replace(/\.[^.]+$/, '');
+    const page = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(String(pg.title || '').replace(/ /g, '_')).replace(/%3A/g, ':');
+    const licUrl = String((em.LicenseUrl && em.LicenseUrl.value) || '').replace(/^http:\/\//i, 'https://');
+    return mkTrack({
+      key: 'wc:' + pg.pageid, source: 'wc', srcId: String(pg.pageid), title: (val('ObjectName') || fileTitle).slice(0, 140),
+      artist: val('Artist').slice(0, 100), duration: +ii.duration || 0, format: ext, url,
+      license: val('LicenseShortName') || 'Free license', licenseUrl: licUrl || page, infoUrl: page,
+      note: 'Wikimedia Commons accepts only free licenses. Credit the creator and keep the license when you share it.'
+    });
+  }
+
+  async function searchWC({ q, genre }) {
+    if (genre && !genre.wc) return [];
+    const p = new URLSearchParams({
+      action: 'query', format: 'json', formatversion: '2', origin: '*', generator: 'search',
+      gsrsearch: `${q ? q + ' ' : ''}deepcat:"${genre ? genre.wc : 'Audio files of music'}" filetype:audio`,
+      gsrnamespace: '6', gsrlimit: '40', prop: 'imageinfo', iiprop: 'url|mime|size|mediatype|extmetadata',
+      iiextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist|ObjectName|UsageTerms'
+    });
+    if (!q) p.set('gsrsort', 'random');   // browsing: a different slice each time
+    const url = `${WC_API}?${p}`;
+    let j = await getJSON(url, 'wc', q ? 600000 : 0);
+    if (j && j.error) {                    // Commons search is sometimes "too busy". Wait a moment and ask once more.
+      netCache.delete(url);
+      await sleep(1500);
+      j = await getJSON(url, 'wc', 0);
+    }
+    if (!j || j.error) throw new Error('Wikimedia Commons search is busy. Try again in a moment.');
+    const pages = ((j.query && j.query.pages) || []).slice().sort((a, b) => (a.index || 0) - (b.index || 0));
+    return pages.map((pg) => wcTrack(pg, !q)).filter(Boolean);
+  }
+
+  /* ----- Library of Congress National Jukebox ----- */
+  const LOC_URL = 'https://www.loc.gov/collections/national-jukebox/';
+  // "harris, marion" -> "Marion Harris"
+  const locName = (s) => {
+    const t = String(s || '').trim();
+    const m = t.match(/^([^,]+),\s*(.+)$/);
+    return (m ? `${m[2]} ${m[1]}` : t).replace(/(^|[\s(-])([a-z])/g, (x, a, b) => a + b.toUpperCase());
+  };
+
+  function locTrack(x) {
+    const res = listOf(x.resources).find((r) => r && r.media);
+    const media = res && httpsOnly(res.media);
+    const year = String(x.date || '').slice(0, 4);
+    const id = (String(x.url || x.id || '').match(/jukebox-(\d+)/) || [])[1];
+    // Only recordings published in 1922 or earlier are offered: those are in the US public domain.
+    if (!media || !id || !/^\d{4}$/.test(year) || +year > 1922) return null;
+    const who = listOf(x.contributor_primary).length ? listOf(x.contributor_primary) : listOf(x.contributor);
+    const img = listOf(x.image_url).map((u) => String(u).split('#')[0]);
+    return mkTrack({
+      key: 'loc:' + id, source: 'loc', srcId: id, title: textOf(x.title) || 'Untitled recording',
+      artist: [...new Set(who.map(locName))].slice(0, 3).join(', '), album: `National Jukebox, ${year}`,
+      format: 'mp3', url: media, cover: img[1] || img[0] || '',
+      license: `Public domain (published ${year})`, licenseUrl: `https://www.loc.gov/item/jukebox-${id}/`,
+      infoUrl: `https://www.loc.gov/item/jukebox-${id}/`, year,
+      note: 'Library of Congress, National Jukebox. Recordings published in 1922 or earlier are in the US public domain.'
+    });
+  }
+
+  async function searchLOC({ q, genre }) {
+    if (genre && !genre.loc) return [];
+    const terms = [q, genre && genre.loc].filter(Boolean).join(' ');
+    // "at" trims the answer to the results, which makes it much smaller. Browsing picks a random page for variety.
+    const p = new URLSearchParams({ fo: 'json', c: '30', fa: 'online-format:audio', dates: '1900/1922', at: 'results,pagination' });
+    p.set('sp', terms ? '1' : String(1 + Math.floor(Math.random() * 150)));
+    if (terms) p.set('q', terms);
+    const j = await getJSON(`${LOC_URL}?${p}`, 'loc', terms ? 900000 : 0);
+    return ((j && j.results) || []).map(locTrack).filter(Boolean);
+  }
+
+  /* ----- Radio (Radio Browser directory) ----- */
+  const RB_NAMES = ['de1.api.radio-browser.info', 'fi1.api.radio-browser.info'];
+  // Station operators whose own terms do not allow third-party players. Their stations are left out of the lists.
+  const RB_BLOCK = ['somafm.com', 'laut.fm', 'radiofrance.fr', 'franceinter.fr', 'francemusique.fr', 'francebleu.fr', 'franceculture.fr', 'fip.fr', 'mouv.fr', 'bbc.co.uk', 'bbc.com', 'bbci.co.uk', 'bbcmedia.co.uk'];
+  let rbPool = null;
+
+  // The directory runs on several servers. Ask for the current list, then use them in random order.
+  async function rbHosts() {
+    if (rbPool) return rbPool;
+    let names = [];
+    try {
+      const j = await getJSON('https://all.api.radio-browser.info/json/servers', 'rb', 3600000, 'rb-dir');
+      names = [...new Set((Array.isArray(j) ? j : []).map((s) => (s && s.name) || '').filter((n) => /^[a-z0-9-]+\.api\.radio-browser\.info$/i.test(n)))];
+    } catch (e) { /* the built-in names below still work */ }
+    RB_NAMES.forEach((n) => { if (!names.includes(n)) names.push(n); });
+    rbPool = shuffleArr(names);
+    return rbPool;
+  }
+
+  async function rbGet(path, ttl = 300000) {
+    let err;
+    for (const h of await rbHosts()) {
+      try { return await getJSON(`https://${h}${path}`, 'rb', ttl, 'rb-' + h); }
+      catch (e) { err = e; }
+    }
+    throw err || new Error('The radio directory did not answer.');
+  }
+
+  const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch (e) { return ''; } };
+  const rbBlocked = (s) => [s.homepage, s.url_resolved, s.url].some((u) => {
+    const h = hostOf(u);
+    return !!h && RB_BLOCK.some((b) => h === b || h.endsWith('.' + b));
+  });
+
+  // Station icons are not loaded: each one sits on the station's own server, so showing a list would contact dozens of unrelated hosts.
+  function rbTrack(s) {
+    // Station names and tags are typed in by anyone, and some are long keyword lists. Keep them short and readable.
+    const clean = (x) => String(x || '').replace(/\s+/g, ' ').replace(/^[\s\-_#*~=|>.]+|[\s\-_#*~=|<.]+$/g, '');
+    let name = clean(s.name) || 'Radio station';
+    if (name.length > 60) name = name.slice(0, 57).replace(/\s+\S*$/, '') + '…';
+    const tags = String(s.tags || '').split(',').map((x) => clean(x).replace(/^#+/, '')).filter((x) => x && x.length <= 24).slice(0, 3);
+    return mkTrack({
+      key: 'rb:' + s.stationuuid, source: 'rb', srcId: s.stationuuid, live: true, title: name,
+      artist: tags.join(' · ') || 'Live radio', album: s.countrycode || s.country || '', format: String(s.codec || '').toLowerCase(),
+      url: httpsOnly(s.url_resolved), cover: '', license: 'Live radio', infoUrl: s.homepage || 'https://www.radio-browser.info/',
+      note: 'A live broadcast. The audio belongs to the station and plays straight from its own server. The station list comes from Radio Browser.'
+    });
+  }
+
+  async function searchRB({ q, tags }) {
+    const wanted = (tags && tags.length ? tags : ['']).slice(0, 3);
+    const lists = await Promise.all(wanted.map((tag) => {
+      const p = new URLSearchParams({ is_https: 'true', hidebroken: 'true', order: 'clickcount', reverse: 'true', limit: '60' });
+      if (tag) { p.set('tag', tag); p.set('tagExact', 'true'); }
+      if (q) p.set('name', q);
+      return rbGet(`/json/stations/search?${p}`);
+    }));
+    const seen = new Set();
+    const out = [];
+    lists.reduce((a, l) => a.concat(Array.isArray(l) ? l : []), []).sort((a, b) => (b.clickcount || 0) - (a.clickcount || 0)).forEach((s) => {
+      if (!s || !s.stationuuid || seen.has(s.stationuuid)) return;
+      seen.add(s.stationuuid);
+      // Only working, secure, non-HLS streams: the app blocks http audio and old WebViews cannot play HLS.
+      if (s.lastcheckok !== 1 || s.hls === 1 || !httpsOnly(s.url_resolved) || rbBlocked(s)) return;
+      out.push(rbTrack(s));
+    });
+    return out.slice(0, 60);
+  }
+
+  // Asks the directory for the station's current address. This also counts the play, as the directory asks apps to do.
+  async function resolveRadio(t) {
+    try {
+      const j = await rbGet(`/json/url/${encodeURIComponent(t.srcId)}`, 0);
+      if (j && j.ok !== false && httpsOnly(j.url)) t.url = j.url.trim();
+    } catch (e) {
+      if (!httpsOnly(t.url)) throw new Error('Could not reach the radio directory. Check your internet connection.');
+    }
+    if (!httpsOnly(t.url)) throw new Error('This station has no secure stream.');
+  }
+
+  /* ----- Jamendo (optional: needs the listener's own free client ID) ----- */
+  function jamTrack(x) {
+    const lic = licInfo(x.license_ccurl);
+    return mkTrack({
+      key: 'jm:' + x.id, source: 'jm', srcId: String(x.id), title: x.name, artist: x.artist_name || '', album: x.album_name || '',
+      duration: +x.duration || 0, format: 'mp3', url: x.audio || null, cover: x.image || '',
+      license: lic.label, licenseUrl: x.license_ccurl || '', nc: lic.nc,
+      infoUrl: x.shareurl || `https://www.jamendo.com/track/${x.id}`
+    });
+  }
+
+  async function searchJM({ q, genre, key, limit = 30 }) {
+    const params = new URLSearchParams({ client_id: key, format: 'json', limit: String(limit), audioformat: 'mp32', imagesize: '300' });
+    if (q) params.set('search', q); else params.set('order', 'popularity_week');
+    if (genre && genre.jm) params.set('tags', genre.jm);
+    const j = await getJSON('https://api.jamendo.com/v3.0/tracks/?' + params.toString(), 'jm', 300000);
     if (j.headers && j.headers.status !== 'success') throw new Error('Jamendo: ' + (j.headers.error_message || 'request failed. Check your key in Settings.'));
     return (j.results || []).map(jamTrack);
   }
@@ -346,78 +1120,97 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     const key = getJamKey();
     if (!key) throw new Error('Add a Jamendo key in Settings to play Jamendo songs.');
     const params = new URLSearchParams({ client_id: key, format: 'json', id: t.srcId, audioformat: 'mp32', imagesize: '300' });
-    const j = await fetchJSON('https://api.jamendo.com/v3.0/tracks/?' + params.toString(), 'Jamendo');
+    const j = await getJSON('https://api.jamendo.com/v3.0/tracks/?' + params.toString(), 'jm', 0);
     const x = (j.results || [])[0];
     if (!x || !x.audio) throw new Error('Jamendo did not return a stream for this song.');
     t.url = x.audio;
     t.duration = +x.duration || t.duration;
-    t.cover = x.image || t.cover;
+    t.cover = httpsOnly(x.image) || t.cover;
   }
 
-  // Finds the stream for a remote song the first time it plays (Internet Archive items list their files here).
+  const SEARCHERS = { ia: searchIA, au: searchAU, wc: searchWC, loc: searchLOC, jm: searchJM };
+
+  // Finds the stream for an online song the first time it plays, or again after a link has expired.
   async function resolveRemote(t) {
-    if (t.url) return;
-    if (t.source === 'ia') {
-      const j = await fetchJSON(`https://archive.org/metadata/${encodeURIComponent(t.srcId)}`, 'Internet Archive');
-      const ranks = IA_RANK[getQuality()];
-      let best = null, rank = Infinity;
-      (Array.isArray(j.files) ? j.files : []).forEach((f) => {
-        const i = ranks.indexOf(f.format);
-        if (i !== -1 && i < rank) { best = f; rank = i; }
-      });
-      if (!best) throw new Error('This Internet Archive item has no playable audio file.');
-      t.url = `https://archive.org/download/${encodeURIComponent(t.srcId)}/${best.name.split('/').map(encodeURIComponent).join('/')}`;
-      t.format = extOf(best.name);
-      // Some Internet Archive items report milliseconds; no single song is longer than 10 hours.
-      const len = parseLength(best.length);
-      if (len) t.duration = len > 36000 ? len / 1000 : len;
-      return;
-    }
+    if (t.source === 'rb') return resolveRadio(t);
+    if (t.source === 'au') { t.url = auStream(t.srcId); return; }
+    if (t.source === 'ia') { if (t.file) { t.url = iaDownload(t.srcId, t.file); return; } return resolveLegacyIA(t); }
     if (t.source === 'jm') return refreshJamendo(t);
-    throw new Error('Unknown music source.');
+    if (t.url) return;
+    throw new Error('This song has no stream any more. Search for it again.');
   }
 
   /* ---------- state ---------- */
   const audio = new Audio();
   audio.preload = 'metadata';
   const STORE = 'tunebox.v1';
+  const newDisc = () => ({ q: '', src: 'all', genre: '', loading: false, error: '', failedAll: false, keys: [], searched: false, counts: null, token: 0 });
+  const newRadio = () => ({ q: '', genre: 'top40', loading: false, error: '', keys: [], searched: false, token: 0 });
   const state = {
     tracks: [], playlists: [],
     view: 'home', plId: null, query: '',
     viewKeys: [],            // keys on screen; used as the play queue when a row is clicked
     ctx: [], order: [], pos: -1,
-    current: null, shuffle: false, repeat: 'off',
-    disc: { q: '', src: 'all', loading: false, error: '', keys: [], searched: false }
+    current: null, from: '', shuffle: false, repeat: 'off',
+    disc: newDisc(), radio: newRadio(),
+    album: null              // the Internet Archive item being opened: { item, loading, error, keys }
   };
   const byKey = new Map();
+  const itemByKey = new Map();   // search results that are albums rather than songs
+  const lookup = (k) => byKey.get(k) || itemByKey.get(k);
   let seeking = false;
 
   const els = {
     side: $('#side'), bottom: $('#bottom'), content: $('#content'), main: $('#main'),
     search: $('#search'), fileIn: $('#fileIn'), dirIn: $('#dirIn'),
-    play: $('#bPlay'), prev: $('#bPrev'), next: $('#bNext'), shuffleBtn: $('#bShuffle'), repeatBtn: $('#bRepeat'),
-    seek: $('#seek'), cur: $('#tCur'), dur: $('#tDur'), vol: $('#vol'),
-    npArt: $('#npArt'), npTitle: $('#npTitle'), npArtist: $('#npArtist'),
-    toast: $('#toast'), menu: $('#menu'), modal: $('#modal'), drop: $('#drop')
+    seeks: [$('#seek'), $('#npSeek')], curs: [$('#tCur'), $('#npCur')], durs: [$('#tDur'), $('#npDur')], vols: [$('#vol'), $('#npVol')],
+    miniBar: $('#miniBar'),
+    npArt: $('#npArt'), npTitle: $('#npTitle'), npArtist: $('#npArtist'), npHeart: $('#npHeart'),
+    nps: $('#nps'), npFrom: $('#npFrom'), npCover: $('#npCover'), npT1: $('#npT1'), npT2: $('#npT2'), npHeart2: $('#npHeart2'),
+    npMore: $('#npMore'), npBadges: $('#npBadges'), npQueue: $('#npQueue'), npBody: $('#npBody'),
+    toast: $('#toast'), menu: $('#menu'), scrim: $('#scrim'), modal: $('#modal'), drop: $('#drop')
   };
 
   // Songs in the library: local files and remote songs the user saved. Search results are not saved (saved === false).
   const inLibrary = (t) => t.saved !== false;
   const playable = (t) => !!t && t.linked && !t.bad;
-  const libTracks = () => state.tracks.filter(inLibrary);
+  // The non-commercial switch in Settings applies to saved songs too. They stay stored and come back when it is switched on again.
+  const ncOk = (t) => getNC() || !t.nc;
+  const libTracks = () => state.tracks.filter((t) => inLibrary(t) && ncOk(t));
   const libKeys = () => libTracks()
     .sort((a, b) => (a.artist || '').localeCompare(b.artist || '') || (a.title || '').localeCompare(b.title || ''))
     .map((t) => t.key);
   const findPl = (id) => state.playlists.find((p) => p.id === id);
-  const plKeys = () => (findPl(state.plId) ? findPl(state.plId).keys : []);
+  const plKeys = () => (findPl(state.plId) ? findPl(state.plId).keys.filter((k) => { const t = byKey.get(k); return t && ncOk(t); }) : []);
   const unlinkedCount = () => state.tracks.filter((t) => t.type !== 'remote' && !t.linked).length;
+  const isLive = () => { const t = byKey.get(state.current); return !!(t && t.live); };
+
+  // Search results the listener may see: not hidden, and not under a non-commercial license when those are switched off.
+  const showable = (t) => !!t && !hiddenKeys.has(t.key) && ncOk(t);
+  const visibleKeys = (keys) => keys.filter((k) => showable(lookup(k)));
+
+  // Adds an online result to what the app knows about and returns its key.
+  function register(t) {
+    if (t.isItem) {
+      const known = itemByKey.get(t.key);
+      if (known) return known.key;
+      itemByKey.set(t.key, t);
+      return t.key;
+    }
+    const existing = byKey.get(t.key);
+    if (!existing) { state.tracks.push(t); byKey.set(t.key, t); return t.key; }
+    // A song that failed to load last time gets another chance on a new search.
+    if (!existing.url && t.url) existing.url = t.url;
+    existing.bad = false;
+    return existing.key;
+  }
 
   /* ---------- saving ---------- */
   function save() {
     const data = {
       tracks: state.tracks.filter((t) => t.type !== 'remote' || t.saved).map((t) => {
         const o = { key: t.key, type: t.type || 'local', name: t.name, title: t.title, artist: t.artist, album: t.album, duration: t.duration, format: t.format, added: t.added };
-        if (t.type === 'remote') Object.assign(o, { source: t.source, srcId: t.srcId, license: t.license, licenseUrl: t.licenseUrl, infoUrl: t.infoUrl, url: t.url, cover: t.cover });
+        if (t.type === 'remote') Object.assign(o, { source: t.source, srcId: t.srcId, file: t.file, license: t.license, licenseUrl: t.licenseUrl, nc: t.nc, note: t.note, year: t.year, live: t.live, infoUrl: t.infoUrl, url: t.url, cover: t.cover });
         return o;
       }),
       playlists: state.playlists,
@@ -433,7 +1226,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
       if (d) {
         // Local files cannot survive a reload, so they start unlinked. Saved online songs keep their stream.
         state.tracks = (d.tracks || []).map((t) => {
-          if (t.type === 'remote') return { ...t, saved: true, linked: true, bad: false, retried: false };
+          // Songs saved by version 1.0.0 have no non-commercial flag, so work it out from their license link.
+          if (t.type === 'remote') return { ...t, saved: true, linked: true, bad: false, retried: false, nc: t.nc !== undefined ? !!t.nc : licInfo(t.licenseUrl).nc };
           return { ...t, type: 'local', linked: false, bad: false, url: null, cover: null };
         });
         state.playlists = Array.isArray(d.playlists) ? d.playlists : [];
@@ -604,26 +1398,49 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     toast(msg || `Can't play "${t.title || t.name}" in this browser`, 4000);
   }
 
+  // Skips to the next song after one failed, or stops if there is none.
+  function afterFail(key) {
+    if (state.current === key && step(1)) { loadAndPlay(state.order[state.pos]); return; }
+    audio.pause();
+    renderAll();
+  }
+
   async function loadAndPlay(key) {
     const t = byKey.get(key);
     if (!t) return;
     state.current = key;
-    if (t.type === 'remote' && !t.url) {
-      toast('Loading song…', 3000);
+    // Radio is always asked for again, so the station's current address is used and the play is counted.
+    if (t.type === 'remote' && (!t.url || t.live)) {
+      toast(t.live ? 'Tuning in…' : 'Loading song…', 3000);
       renderAll();
       try { await resolveRemote(t); }
       catch (e) {
         failTrack(t, e.message, 'Could not load');
-        if (state.current === key && step(1)) { loadAndPlay(state.order[state.pos]); return; }
-        audio.pause();
-        renderAll();
+        afterFail(key);
         return;
       }
       if (state.current !== key) return;   // the listener moved on while this loaded
     }
+    // Online audio must be https. An http stream would be blocked by the app anyway, so say so instead of failing silently.
+    if (t.type === 'remote' && !httpsOnly(t.url)) {
+      failTrack(t, `Blocked "${t.title || t.name}": its stream is not secure (http).`, 'Not secure');
+      afterFail(key);
+      return;
+    }
     audio.src = t.url;
     audio.play().catch(() => { /* a real failure arrives through the audio error event */ });
     renderAll();
+  }
+
+  // What the full player shows under "Playing from".
+  function ctxLabel() {
+    const v = state.view;
+    if (v === 'playlist') { const p = findPl(state.plId); return p ? p.name : 'Playlist'; }
+    if (v === 'album') return state.album ? state.album.item.title : 'Album';
+    if (v === 'discover') return 'Discover';
+    if (v === 'radio') return 'Radio';
+    if (v === 'search') return 'Search results';
+    return 'Your library';
   }
 
   function playKey(key, ctx) {
@@ -635,6 +1452,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
       return;
     }
     state.ctx = (ctx && ctx.includes(key) ? ctx : [key]).slice();
+    state.from = ctxLabel();
     reorder(key);
     loadAndPlay(key);
   }
@@ -659,9 +1477,16 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 
   function prev() {
     if (!state.current) return;
+    if (isLive()) { if (step(-1)) loadAndPlay(state.order[state.pos]); return; }
     if (audio.currentTime > 3) { audio.currentTime = 0; return; }
     if (step(-1)) loadAndPlay(state.order[state.pos]);
     else audio.currentTime = 0;
+  }
+
+  // A paused live stream is stale, so tune in again instead of carrying on from the old position.
+  function resume() {
+    if (isLive()) loadAndPlay(state.current);
+    else audio.play().catch(() => {});
   }
 
   function togglePlay() {
@@ -671,7 +1496,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
       playKey(keys[0], keys);
       return;
     }
-    if (audio.paused) audio.play().catch(() => {});
+    if (audio.paused) resume();
     else audio.pause();
   }
 
@@ -698,10 +1523,18 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     state.order = state.order.filter((k) => k !== key);
     state.pos = state.order.indexOf(state.current);
     state.order.splice(state.pos + 1, 0, key);
+    if (npOpen) paintNowPlaying();
     toast(`Playing next: ${t.title || t.name}`);
   }
 
   /* ---------- library: saving, playlists, removing ---------- */
+  // The heart on a song: save it, or take it out of the library again.
+  function toggleSaved(key) {
+    const t = byKey.get(key);
+    if (!t || t.type !== 'remote') return;
+    if (inLibrary(t)) removeTrack(key); else saveRemote(t);
+  }
+
   function saveRemote(t) {
     t.saved = true;
     save();
@@ -780,18 +1613,26 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 
   /* ---------- menus and dialogs ---------- */
   function openMenu(anchor, key) {
-    const t = byKey.get(key);
+    const t = lookup(key);
     if (!t) return;
     const pl = state.view === 'playlist' ? findPl(state.plId) : null;
-    const items = [];
-    if (playable(t)) items.push(['Play next', () => playNext(key)]);
-    items.push(['Add to playlist…', () => addToPlaylist(key)]);
-    if (pl) items.push(['Remove from this playlist', () => { pl.keys = pl.keys.filter((k) => k !== key); save(); renderAll(); toast('Removed from playlist'); }]);
-    if (t.type === 'remote' && !t.saved) items.push(['Save to library', () => saveRemote(t)]);
-    if (t.type === 'remote' && t.infoUrl) items.push([`Open on ${SOURCE_NAME[t.source] || 'website'}`, () => openExternal(t.infoUrl)]);
-    if (inLibrary(t)) items.push(['Remove from library', () => removeTrack(key)]);
+    const items = [];   // [label, action, icon, dangerous]
+    if (t.isItem) {
+      items.push(['Open album', () => openAlbum(key), 'disc']);
+    } else {
+      if (playable(t)) items.push(['Play next', () => playNext(key), 'next']);
+      items.push(['Add to playlist…', () => addToPlaylist(key), 'listplus']);
+      if (pl) items.push(['Remove from this playlist', () => { pl.keys = pl.keys.filter((k) => k !== key); save(); renderAll(); toast('Removed from playlist'); }, 'close']);
+      if (t.type === 'remote' && !t.saved) items.push([t.live ? 'Save station' : 'Save to library', () => saveRemote(t), 'heart']);
+    }
+    if (t.type === 'remote') items.push(['Credits and license', () => showInfo(key), 'info']);
+    if (t.type === 'remote' && t.infoUrl) items.push([t.live ? 'Open station website' : `Open on ${SOURCE_NAME[t.source] || 'website'}`, () => openExternal(t.infoUrl), 'external']);
+    if (inLibrary(t)) items.push(['Remove from library', () => removeTrack(key), 'trash', true]);
+    else if (t.type === 'remote') items.push([t.isItem ? 'Hide this album' : t.live ? 'Hide this station' : 'Hide this song', () => hideKey(key), 'eyeoff']);
     const m = els.menu;
-    m.innerHTML = items.map(([label], i) => `<button data-i="${i}">${esc(label)}</button>`).join('');
+    const sheet = isPhone();
+    const head = sheet ? `<div class="mh">${art(t, 'thumb')}<div class="ti-txt"><div class="t1">${esc(t.title || t.name)}</div><div class="t2"><span class="a">${esc(t.artist || (t.live ? 'Live radio' : t.isItem ? 'Album' : 'Unknown artist'))}</span></div></div></div>` : '';
+    m.innerHTML = head + items.map(([label, , ic, danger], i) => `<button class="mi${danger ? ' danger' : ''}" role="menuitem" data-i="${i}">${icon(ic)}<span>${esc(label)}</span></button>`).join('');
     m.onclick = (e) => {
       const b = e.target.closest('button[data-i]');
       if (!b) return;
@@ -799,7 +1640,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
       closeMenu();
       fn();
     };
+    els.scrim.hidden = !sheet;
     m.hidden = false;
+    if (sheet) { m.style.top = ''; m.style.left = ''; return; }
     const r = anchor.getBoundingClientRect();
     const w = m.offsetWidth, h = m.offsetHeight;
     const top = r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4;
@@ -807,9 +1650,10 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     m.style.top = top + 'px';
     m.style.left = left + 'px';
   }
-  function closeMenu() { els.menu.hidden = true; els.menu.onclick = null; }
+  function closeMenu() { els.menu.hidden = true; els.menu.onclick = null; els.scrim.hidden = true; }
 
   function openExternal(url) {
+    if (!webUrl(url)) return;
     const a = document.createElement('a');
     a.href = url;
     a.target = '_blank';
@@ -819,39 +1663,104 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     a.remove();
   }
 
+  // A ready-made credit line: title, creator, where it came from, and the license.
+  function creditLine(t) {
+    if (t.live) return `${t.title}, live radio${t.infoUrl ? ` (${t.infoUrl})` : ''}. Station list: Radio Browser.`;
+    const licUrl = t.licenseUrl && t.licenseUrl !== t.infoUrl ? ` (${t.licenseUrl})` : '';   // public-domain items have no separate license page
+    return `"${t.title}"${t.artist ? ` by ${t.artist}` : ''}. ${SOURCE_NAME[t.source] || 'Source'}${t.infoUrl ? ` (${t.infoUrl})` : ''}. ${t.license}${licUrl}.`;
+  }
+
+  function showInfo(key) {
+    const t = lookup(key);
+    if (!t) return;
+    const link = (url, label) => (webUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : esc(label));
+    modal({
+      title: t.title || t.name, single: true, ok: 'Close',
+      html: `
+        <p class="sub">${esc(t.artist || (t.live ? 'Live radio station' : 'Unknown artist'))}</p>
+        <dl class="credits">
+          <dt>${t.live ? 'Station' : 'Source'}</dt><dd>${link(t.infoUrl, t.live ? 'Station website' : (SOURCE_NAME[t.source] || 'Source page'))}</dd>
+          <dt>License</dt><dd>${link(t.licenseUrl, t.license)}${t.nc ? ' <span class="lic nc">non-commercial</span>' : ''}</dd>
+          ${t.year ? `<dt>Year</dt><dd>${esc(t.year)}</dd>` : ''}
+          ${t.note ? `<dt>Notes</dt><dd>${esc(t.note)}</dd>` : ''}
+        </dl>
+        <textarea id="creditText" class="field" readonly rows="4" aria-label="Credit line">${esc(creditLine(t))}</textarea>
+        <div class="btns-row"><button class="btn ghost" data-copy="1">Copy credit line</button></div>`
+    });
+  }
+
+  function copyText(text) {
+    const done = () => toast('Credit line copied');
+    const fallback = () => {
+      const ta = $('#creditText');
+      if (!ta) return;
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { /* not allowed here */ }
+      toast(ok ? 'Credit line copied' : 'Select the text and copy it');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  function hideKey(key) {
+    hiddenKeys.add(key);
+    saveHidden();
+    renderMain();
+    toast('Hidden. You can bring hidden items back in Settings.');
+  }
+
   // One dialog for text input, yes/no confirmation, and option lists.
   // Resolves to: text (or null), true/false, or the chosen option index (or null).
+  // o.html adds ready-made (already escaped) content. o.single leaves out the Cancel button.
   function modal(o) {
     return new Promise((resolve) => {
       const m = els.modal;
       const opts = o.options || null;
       const hasInput = o.input !== undefined && !opts;
       const cancelVal = opts || hasInput ? null : false;
+      const prev = document.activeElement;
       m.innerHTML = `
-        <div class="sheet" role="dialog" aria-modal="true">
-          <h3>${esc(o.title)}</h3>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+          <h3 id="mTitle">${esc(o.title)}</h3>
           ${o.text ? `<p class="sub">${esc(o.text)}</p>` : ''}
+          ${o.html || ''}
           ${hasInput ? `<input id="mIn" class="field" maxlength="60" value="${esc(o.input)}">` : ''}
           ${opts ? `<div class="opts">${opts.map((x, i) => `<button class="opt" data-i="${i}">${esc(x)}</button>`).join('')}</div>` : ''}
           <div class="btns-row">
-            <button class="btn ghost" data-c="cancel">Cancel</button>
-            ${opts ? '' : `<button class="btn ${o.danger ? 'danger' : 'green'}" data-c="ok">${esc(o.ok || 'OK')}</button>`}
+            ${o.single ? '' : '<button class="btn ghost" data-c="cancel">Cancel</button>'}
+            ${opts ? '' : `<button class="btn ${o.danger ? 'danger' : 'primary'}" data-c="ok">${esc(o.ok || 'OK')}</button>`}
           </div>
         </div>`;
       m.hidden = false;
       const input = $('#mIn', m);
-      if (input) { input.focus(); input.select(); }
+      // Keyboard focus goes into the dialog. For a destructive question it starts on Cancel.
+      const first = input || (o.danger ? $('[data-c="cancel"]', m) : $('[data-c="ok"]', m)) || $('.opt', m) || $('[data-c="cancel"]', m);
+      if (first) first.focus();
+      if (input) input.select();
       const finish = (v) => {
         document.removeEventListener('keydown', onKey, true);
         m.hidden = true;
         m.innerHTML = '';
         m.onclick = null;
+        if (prev && prev.focus && document.contains(prev)) prev.focus();
         resolve(v);
       };
       const onKey = (e) => {
+        const onButton = e.target.closest && e.target.closest('#modal button');
         if (e.key === 'Escape') { e.preventDefault(); finish(cancelVal); }
         else if (e.key === 'Enter' && input) { e.preventDefault(); finish(input.value.trim() || null); }
-        else if (e.key === 'Enter' && !opts) { e.preventDefault(); finish(true); }
+        else if (e.key === 'Enter' && !opts && !onButton) { e.preventDefault(); finish(true); }
+        else if (e.key === 'Tab') {
+          // Keep Tab inside the dialog.
+          const f = [...m.querySelectorAll('button, input')];
+          if (!f.length) return;
+          const i = f.indexOf(document.activeElement);
+          if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+          else if (i === -1) { e.preventDefault(); f[0].focus(); }
+        }
       };
       document.addEventListener('keydown', onKey, true);
       m.onclick = (e) => {
@@ -874,241 +1783,424 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
   }
   function softRender() { clearTimeout(softTimer); softTimer = setTimeout(renderMain, 200); }
 
-  /* ---------- discover (online search) ---------- */
+  /* ---------- discover (online search), radio and albums ---------- */
   async function doDiscover() {
     const d = state.disc;
     const q = (d.q || '').trim();
-    if (!q) { toast('Type a song, artist or album first'); return; }
+    const genre = GENRES.find((g) => g.id === d.genre) || null;
     const jam = getJamKey();
-    const jobs = [];
-    if (d.src === 'all' || d.src === 'ia') jobs.push(searchIA(q));
-    if ((d.src === 'all' || d.src === 'jm') && jam) jobs.push(searchJM(q, jam));
-    if (!jobs.length) {
+    // With all sources, leave out the ones that have nothing for the chosen genre.
+    const srcs = d.src === 'all' ? ['ia', 'au', 'wc', 'loc'].concat(jam ? ['jm'] : []).filter((s) => !genre || genre[s] !== null) : [d.src];
+    if (srcs.includes('jm') && !jam) {
       d.keys = [];
       d.searched = true;
-      d.error = 'Jamendo needs a free key. Add one in Settings, or choose Internet Archive.';
+      d.counts = null;
+      d.error = 'Jamendo needs a free key. Add one in Settings, or choose another source.';
+      d.failedAll = true;
       renderMain();
       return;
     }
+    const mine = ++d.token;
     d.loading = true;
     d.error = '';
+    d.failedAll = false;
     d.searched = true;
+    d.counts = null;
     renderMain();
-    const settled = await Promise.allSettled(jobs);
-    const keys = [];
-    const errors = [];
-    settled.forEach((r) => {
-      if (r.status === 'rejected') { errors.push(r.reason && r.reason.message ? r.reason.message : 'Search failed.'); return; }
-      r.value.forEach((t) => {
-        let existing = byKey.get(t.key);
-        if (!existing) { state.tracks.push(t); byKey.set(t.key, t); existing = t; }
-        else {
-          // A song that failed to load last time gets another chance on a new search.
-          if (!existing.url && t.url) existing.url = t.url;
-          existing.bad = false;
-        }
-        keys.push(existing.key);
-      });
-    });
-    d.keys = keys;
-    d.error = errors.join(' ');
+    const lists = srcs.map(() => []), errors = [], counts = {};
+    // Results appear as each source answers, so a slow source does not hold up the others.
+    const show = () => {
+      // Take turns between the sources so each one shows near the top.
+      const merged = [];
+      const most = Math.max(0, ...lists.map((l) => l.length));
+      for (let i = 0; i < most; i++) lists.forEach((l) => { if (l[i]) merged.push(l[i]); });
+      d.keys = [...new Set(merged.map(register))];
+      d.counts = { ...counts };
+      d.error = [...new Set(errors)].join(' ');   // several sources can fail for the same reason
+      renderMain();
+    };
+    await Promise.all(srcs.map((s, i) => SEARCHERS[s]({ q, genre, key: jam }).then((r) => {
+      if (mine !== d.token) return;   // a newer search has started
+      lists[i] = r;
+      counts[s] = r.length;
+      show();
+    }, (e) => {
+      if (mine !== d.token) return;
+      counts[s] = null;
+      errors.push(e && e.message ? e.message : `${SOURCE_NAME[s]} failed.`);
+      show();
+    })));
+    if (mine !== d.token) return;
+    d.failedAll = errors.length === srcs.length;
     d.loading = false;
     renderMain();
   }
 
+  async function doRadio() {
+    const r = state.radio;
+    const g = RADIO_GENRES.find((x) => x.id === r.genre) || RADIO_GENRES[0];
+    const mine = ++r.token;
+    r.loading = true;
+    r.error = '';
+    r.searched = true;
+    renderMain();
+    let keys = [], error = '';
+    try { keys = (await searchRB({ q: (r.q || '').trim(), tags: g.rb })).map(register); }
+    catch (e) { error = e.message || 'Could not load stations.'; }
+    if (mine !== r.token) return;
+    r.keys = keys;
+    r.error = error;
+    r.loading = false;
+    renderMain();
+  }
+
+  // Opens an Internet Archive item and lists its songs.
+  async function openAlbum(itemKey) {
+    const it = itemByKey.get(itemKey);
+    if (!it) return;
+    const a = { item: it, loading: true, error: '', keys: [] };
+    state.album = a;
+    navigate('album');
+    try { a.keys = (await iaTracks(it)).map(register); }
+    catch (e) { a.error = e.message || 'Could not load this album.'; }
+    a.loading = false;
+    if (state.album === a && state.view === 'album') renderMain();
+  }
+
+  function saveAlbum() {
+    const a = state.album;
+    if (!a) return;
+    const list = a.keys.map((k) => byKey.get(k)).filter(Boolean);
+    list.forEach((t) => { t.saved = true; });
+    save();
+    renderAll();
+    toast(`Saved ${list.length} song${list.length === 1 ? '' : 's'} to your library`);
+  }
+
   /* ---------- rendering ---------- */
+  // A cover: the picture when there is one, otherwise a color made from the song's name with a note on it.
   const art = (t, extra = '') => {
-    if (t && t.cover) return `<div class="art ${extra}"><img src="${esc(t.cover)}" alt="" onerror="this.parentNode.innerHTML='&#9835;'"></div>`;
-    return `<div class="art ${extra}">&#9835;</div>`;
+    const g = t && t.live ? 'radio' : t && t.isItem ? 'disc' : 'note';
+    const img = t && t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
+    return t ? `<span class="art ${extra}" style="${hueVars(hueOf(seedOf(t)))}">${icon(g)}${img}</span>` : `<span class="art none ${extra}">${icon(g)}</span>`;
+  };
+  // Up to four covers in a 2 by 2 grid, for the library and for playlists.
+  const cover = (tracks) => {
+    const list = tracks.filter(Boolean);
+    const pick = list.filter((t) => t.cover).concat(list.filter((t) => !t.cover)).slice(0, 4);
+    return pick.length < 4 ? art(pick[0] || null) : `<span class="mos">${pick.map((t) => art(t)).join('')}</span>`;
   };
 
-  function rowHTML(t, i) {
+  function rowHTML(t, i, hearts = true) {
     const cur = t.key === state.current;
-    const live = cur && !audio.paused;
-    const ok = playable(t);
+    const ok = t.isItem || playable(t);
+    const lic = licShort(t);
     const bits = [];
     if (!t.linked) bits.push('Add again to play');
     if (t.bad) bits.push(t.badReason || 'Unsupported format');
-    const status = bits.length ? ` · <em>${bits.map(esc).join(' · ')}</em>` : '';
-    const sub = [t.artist || 'Unknown artist', t.license].filter(Boolean).map(esc).join(' · ');
+    const who = t.artist || (t.live ? 'Live radio' : 'Unknown artist');
     const albumCell = t.type === 'remote' ? (t.album || SOURCE_NAME[t.source] || '') : (t.album || '');
-    return `<div class="row${cur ? ' cur' : ''}${ok ? '' : ' off'}" data-key="${esc(t.key)}">
-      <div class="idx">${live ? '&#9835;' : i + 1}</div>
-      <div class="ti">${art(t, 'thumb')}<div class="ti-txt"><div class="t1">${esc(t.title || t.name)}</div><div class="t2">${sub}${status}</div></div></div>
+    const chip = t.isItem ? '<span class="fmt">ALBUM</span>'
+      : t.live ? '<span class="fmt live">LIVE</span>'
+      : t.format ? `<span class="fmt${hiRes(t) ? ' hi' : ''}">${esc(t.format.toUpperCase())}</span>` : '';
+    const time = !t.isItem && !t.live && t.duration ? fmt(t.duration) : '';
+    const attr = t.isItem ? `data-item="${esc(t.key)}"` : `data-key="${esc(t.key)}"`;
+    const saved = inLibrary(t);
+    const heart = hearts && !t.isItem && t.type === 'remote'
+      ? `<button class="ib heart${saved ? ' on' : ''}" data-heart="${esc(t.key)}" aria-pressed="${saved}" aria-label="${saved ? 'Remove from library' : t.live ? 'Save station' : 'Save to library'}">${icon('heart', saved ? 'f' : '')}</button>` : '';
+    return `<div class="row${cur ? ' cur' : ''}${ok ? '' : ' off'}" ${attr} tabindex="0" role="listitem"${cur ? ' aria-current="true"' : ''}>
+      <div class="idx"><span class="n">${t.isItem ? icon('disc') : i + 1}</span><span class="eqb"><i></i><i></i><i></i></span><span class="pl">${icon('play')}</span></div>
+      <div class="ti">${art(t, 'thumb')}<div class="ti-txt"><div class="t1">${esc(t.title || t.name)}</div><div class="t2"><span class="a">${esc(who)}</span>${lic.text ? `<span class="lic${lic.cls}">${esc(lic.text)}</span>` : ''}${time && !bits.length ? `<span class="d">${time}</span>` : ''}${bits.length ? `<em>${bits.map(esc).join(' · ')}</em>` : ''}</div></div></div>
       <div class="al">${esc(albumCell)}</div>
-      <div class="dur">${t.format ? `<span class="fmt">${esc(t.format.toUpperCase())}</span>` : ''}${t.duration ? fmt(t.duration) : ''}</div>
-      <button class="more" data-more="${esc(t.key)}" aria-label="More options">&#8943;</button>
+      <div class="dur">${chip}${time}</div>
+      <div class="acts">${heart}<button class="ib" data-more="${esc(t.key)}" aria-label="More options">${icon('more')}</button></div>
     </div>`;
   }
-  const thead = () => `<div class="thead"><div>#</div><div>Title</div><div>Album</div><div style="text-align:right">Time</div><div></div></div>`;
-  const cardHTML = (t) => `<div class="card" data-key="${esc(t.key)}">${art(t, '')}<div class="n">${esc(t.title || t.name)}</div><div class="s">${esc(t.artist || 'Unknown artist')}</div></div>`;
+
+  const thead = () => '<div class="thead" aria-hidden="true"><div>#</div><div>Title</div><div>Album</div><div>Time</div><div></div></div>';
+  // Hearts only show where songs are not already saved: search results, radio and albums.
+  const listBody = (keys, hearts = true) => `${thead()}<div class="list" role="list">${keys.map((k, i) => rowHTML(lookup(k), i, hearts)).join('')}</div>`;
+  const cardHTML = (t) => `<div class="card" data-key="${esc(t.key)}" tabindex="0" role="button" aria-label="Play ${esc(t.title || t.name)}"><span class="cv sq">${art(t)}<span class="cv-play">${icon('play')}</span></span><div class="n">${esc(t.title || t.name)}</div><div class="s">${esc(t.artist || 'Unknown artist')}</div></div>`;
   const plCard = (p) => {
-    const first = p.keys.map((k) => byKey.get(k)).find(Boolean);
-    return `<div class="card" data-pl="${esc(p.id)}">${art(first, '')}<div class="n">${esc(p.name)}</div><div class="s">${p.keys.length} song${p.keys.length === 1 ? '' : 's'}</div></div>`;
+    const tracks = p.keys.map((k) => byKey.get(k)).filter(Boolean);
+    return `<div class="card" data-pl="${esc(p.id)}" tabindex="0" role="button" aria-label="Open playlist ${esc(p.name)}"><span class="cv sq">${cover(tracks)}</span><div class="n">${esc(p.name)}</div><div class="s">${plural(p.keys.length, 'song')}</div></div>`;
   };
+  const emptyState = (ic, title, text) => `<div class="empty"><span class="eico">${icon(ic)}</span><b>${title}</b><p>${text}</p></div>`;
+  const skeleton = (n = 7) => `<div class="skel" aria-hidden="true">${'<div class="skel-row"><span class="sk art-sk"></span><div style="flex:1"><div class="sk l1"></div><div class="sk l2"></div></div></div>'.repeat(n)}</div>`;
+  const tabs = (on) => `<div class="tabs"><div class="seg" role="tablist" aria-label="Library"><button role="tab" aria-selected="${on === 'library'}" class="${on === 'library' ? 'on' : ''}" data-go="library">Songs</button><button role="tab" aria-selected="${on === 'playlists'}" class="${on === 'playlists' ? 'on' : ''}" data-go="playlists">Playlists</button></div></div>`;
+  const heroHTML = (o) => `
+    <div class="hero" style="${hueVars(o.hue)}">
+      <span class="hero-art sq">${o.art || cover(o.tracks || [])}</span>
+      <div class="hero-txt"><div class="eyebrow">${esc(o.kind)}</div><h1 class="h-hero">${esc(o.title)}</h1>${o.meta || ''}</div>
+    </div>`;
+
   const banner = () => {
     const n = unlinkedCount();
-    if (!n) return '';
-    return `<div class="banner"><span>${n} saved song${n === 1 ? '' : 's'} ${n === 1 ? 'needs' : 'need'} the file added again. Browsers can't keep audio files between visits.</span><button class="btn green" data-act="add">Add files</button></div>`;
+    const h = state.tracks.filter((t) => inLibrary(t) && !ncOk(t)).length;
+    let html = '';
+    if (n) html += `<div class="banner"><span class="bt">${icon('info')}<span>${plural(n, 'saved song')} ${n === 1 ? 'needs' : 'need'} the file added again. Browsers can't keep audio files between visits.</span></span><button class="btn primary sm" data-act="add">Add files</button></div>`;
+    if (h) html += `<div class="banner"><span class="bt">${icon('info')}<span>${plural(h, 'saved song')} ${h === 1 ? 'is' : 'are'} hidden because non-commercial songs are switched off.</span></span><button class="btn ghost sm" data-nc="on">Show them</button></div>`;
+    return html;
   };
   const emptyBox = () => `
-    <div class="empty-box">
-      <div class="big">&#9835;</div>
-      <h2>Add your music</h2>
+    <div class="empty">
+      <span class="eico">${icon('note')}</span>
+      <b>Add your music</b>
       <p>Choose songs from this device, or find free, openly licensed music in Discover. Tunebox plays original files at full quality, with no content filter.</p>
-      <div class="actions">
-        <button class="btn green" data-act="add">Choose songs</button>
-        <button class="btn ghost" data-go="discover">Browse Discover</button>
-      </div>
+      <div class="actions"><button class="btn primary" data-act="add">${icon('plus')}Choose songs</button><button class="btn ghost" data-go="discover">${icon('compass')}Browse Discover</button></div>
     </div>`;
+
+  const GENRE_PICKS = ['jazz', 'classical', 'electronic', 'rock', 'folk', 'ambient', 'blues', 'world'];
+  const genreTile = (g) => `<button class="gtile" data-gtile="${esc(g.id)}" style="${hueVars(GENRE_HUE[g.id] !== undefined ? GENRE_HUE[g.id] : hueOf(g.id))}">${esc(g.label)}${icon('note')}</button>`;
+  const genreTiles = (ids) => `<div class="gtiles">${(ids ? ids.map((id) => GENRES.find((g) => g.id === id)).filter(Boolean) : GENRES).map(genreTile).join('')}</div>`;
+  const qa = (attr, ic, title, small) => `<button class="qa" ${attr}><span class="qi">${icon(ic)}</span><span class="qt"><b>${title}</b><small>${small}</small></span></button>`;
 
   function viewHome() {
     const lib = libTracks();
     const recent = [...lib].sort((a, b) => b.added - a.added).slice(0, 12);
     state.viewKeys = recent.map((t) => t.key);
-    return `
-      <h1 class="page-title">${greeting()}</h1>
-      ${lib.length ? `
-        ${banner()}
-        <div class="actions">
-          <button class="btn green" data-act="shuffle-all">Shuffle all</button>
-          <button class="btn ghost" data-act="add">+ Add music</button>
-          <button class="btn ghost" data-go="discover">Discover free music</button>
-          <span class="muted">${lib.length} song${lib.length === 1 ? '' : 's'}</span>
+    const n = lib.length;
+    const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    const bars = [38, 66, 50, 88, 60, 100, 72, 46, 80, 54, 34].map((b) => `<i style="--b:${b}%"></i>`).join('');
+    const welcome = `
+      <div class="welcome">
+        <div>
+          <h2>Free music, and your own songs</h2>
+          <p>Tunebox plays the files on your device and openly licensed music from the Internet Archive, Audius, Wikimedia Commons and the Library of Congress. No account, no ads, no content filter.</p>
+          <div class="actions"><button class="btn primary" data-go="discover">${icon('compass')}Browse free music</button><button class="btn ghost" data-go="radio">${icon('radio')}Listen to radio</button><button class="btn ghost" data-act="add">${icon('plus')}Add your files</button></div>
         </div>
-        <div class="section-title">Recently added</div>
-        <div class="grid">${recent.map(cardHTML).join('')}</div>` : emptyBox()}
-      ${state.playlists.length ? `<div class="section-title">Playlists</div><div class="grid">${state.playlists.map(plCard).join('')}</div>` : ''}
+        <div class="wave" aria-hidden="true">${bars}</div>
+      </div>`;
+    return `
+      <div class="eyebrow lead-in">${esc(today)}</div>
+      <h1 class="h-page tight">${greeting()}</h1>
+      ${banner()}
+      ${n ? '' : welcome}
+      ${n ? `<div class="qa-grid">
+        ${qa('data-act="shuffle-all"', 'shuffle', 'Shuffle all', `${plural(n, 'song')} in your library`)}
+        ${qa('data-go="discover"', 'compass', 'Discover', 'Free, openly licensed music')}
+        ${qa('data-go="radio"', 'radio', 'Radio', 'Live stations, no sign-up')}
+        ${qa('data-act="add"', 'plus', 'Add your music', 'MP3, FLAC, M4A, WAV and more')}
+      </div>` : ''}
+      ${n ? `<div class="sec-head"><h2 class="h-sec">Recently added</h2><button class="linkbtn" data-go="library">See all</button></div><div class="grid">${recent.map(cardHTML).join('')}</div>` : ''}
+      ${state.playlists.length ? `<div class="sec-head"><h2 class="h-sec">Your playlists</h2><button class="linkbtn" data-go="playlists">See all</button></div><div class="grid">${state.playlists.slice(0, 6).map(plCard).join('')}</div>` : ''}
+      <div class="sec-head"><h2 class="h-sec">Browse by genre</h2><button class="linkbtn" data-go="discover">All genres</button></div>
+      ${genreTiles(GENRE_PICKS)}
       <p class="fine">Tunebox plays your own files and openly licensed music exactly as provided. No re-encoding, no content filter. Your library is saved in this browser only.</p>`;
   }
 
   function viewLibrary() {
     const keys = libKeys();
     state.viewKeys = keys;
+    const tracks = keys.map((k) => byKey.get(k));
     const ready = keys.filter((k) => playable(byKey.get(k))).length;
-    const first = keys.length ? byKey.get(keys[0]) : null;
+    if (!keys.length) return `${tabs('library')}${banner()}${emptyBox()}`;
     return `
-      <div class="hero">${art(first, 'cover-big')}
-        <div>
-          <div class="kind">Library</div>
-          <h1>Your songs</h1>
-          <div class="sub">${keys.length} song${keys.length === 1 ? '' : 's'} · ${ready} ready to play</div>
-        </div>
+      ${tabs('library')}
+      ${heroHTML({ kind: 'Library', title: 'Your songs', tracks, hue: hueOf(seedOf(tracks.find((t) => t.cover) || tracks[0])), meta: `<div class="meta">${plural(keys.length, 'song')} · ${ready} ready to play</div>` })}
+      <div class="actions">
+        <button class="play-big" data-act="play-lib" aria-label="Play library">${icon('play')}</button>
+        <button class="btn ghost" data-act="shuffle-lib">${icon('shuffle')}Shuffle</button>
+        <button class="btn ghost" data-act="add">${icon('plus')}Add music</button>
       </div>
-      ${keys.length ? `<div class="actions">
-        <button class="play-big" data-act="play-lib" aria-label="Play library">${ICON.play}</button>
-        <button class="btn ghost" data-act="shuffle-lib">Shuffle</button>
-        <button class="btn ghost" data-act="add">+ Add music</button>
-      </div>` : ''}
       ${banner()}
-      ${keys.length ? thead() + `<div class="list">${keys.map((k, i) => rowHTML(byKey.get(k), i)).join('')}</div>` : emptyBox()}`;
+      ${listBody(keys, false)}`;
   }
 
   function viewSearch() {
-    const q = state.query.trim().toLowerCase();
+    const q = state.query.trim();
     if (!q) {
       state.viewKeys = [];
-      return `<h1 class="page-title">Search</h1><p class="sub">Find songs in your library by title, artist, album or file name.</p>`;
+      return `
+        <h1 class="h-page">Search</h1>
+        <p class="lead">Find songs in your library by title, artist, album or file name. To look for new music, use Discover.</p>
+        <div class="sec-head"><h2 class="h-sec">Try a genre</h2><button class="linkbtn" data-go="discover">Open Discover</button></div>
+        ${genreTiles(GENRE_PICKS)}`;
     }
+    const ql = q.toLowerCase();
     const keys = libKeys().filter((k) => {
       const t = byKey.get(k);
-      return [t.title, t.artist, t.album, t.name].some((s) => (s || '').toLowerCase().includes(q));
+      return [t.title, t.artist, t.album, t.name].some((s) => (s || '').toLowerCase().includes(ql));
     });
     state.viewKeys = keys;
     return `
-      <h1 class="page-title">Results for "${esc(state.query.trim())}"</h1>
-      <p class="sub">${keys.length} song${keys.length === 1 ? '' : 's'} in your library</p>
-      ${keys.length ? thead() + `<div class="list">${keys.map((k, i) => rowHTML(byKey.get(k), i)).join('')}</div>` : `<div class="empty">No songs match.</div>`}`;
+      <h1 class="h-page">Results for “${esc(q)}”</h1>
+      <p class="sub">${plural(keys.length, 'song')} in your library</p>
+      <div class="qa-grid one">${qa('data-act="search-online"', 'compass', 'Search free music online', `Look for “${esc(q)}” in Discover`)}</div>
+      ${keys.length ? listBody(keys, false) : emptyState('search', 'No songs match', 'Nothing in your library matches that. Try Discover to find it online.')}`;
   }
+
+  const genreChips = (list, current, attr) => list.map((g) => `<button class="chip${current === g.id ? ' on' : ''}" ${attr}="${esc(g.id)}">${esc(g.label)}</button>`).join('');
 
   function viewDiscover() {
     const d = state.disc;
-    state.viewKeys = d.keys;
+    const keys = visibleKeys(d.keys);
+    state.viewKeys = keys;
     const jam = !!getJamKey();
     const chip = (id, label) => `<button class="chip${d.src === id ? ' on' : ''}" data-dsrc="${id}">${label}</button>`;
     let body;
-    if (d.loading) body = `<div class="empty">Searching…</div>`;
-    else if (d.keys.length) body = thead() + `<div class="list">${d.keys.map((k, i) => rowHTML(byKey.get(k), i)).join('')}</div>`;
-    else if (d.searched) body = `<div class="empty">No openly licensed songs match "${esc(d.q)}".</div>`;
-    else body = `<div class="empty">Type a song, artist or album, then press Search.</div>`;
+    if (keys.length) body = listBody(keys) + (d.loading ? '<p class="note">Still waiting for other sources…</p>' : '');
+    else if (d.loading) body = `${skeleton()}<p class="note" role="status">Searching…</p>`;
+    else if (d.searched && d.failedAll) body = '';   // the message above says what went wrong
+    else if (d.searched) body = emptyState('search', 'Nothing found', `${d.q.trim() ? `Nothing for “${esc(d.q.trim())}”. ` : ''}Try another genre or source.`);
+    else body = `<div class="sec-head"><h2 class="h-sec">Browse by genre</h2></div>${genreTiles()}`;
+    const counts = d.counts ? `<div class="counts">${Object.keys(d.counts).map((s) => `<span><i class="dot" style="--h:${SRC_HUE[s] || 200}"></i>${esc(SOURCE_NAME[s])} ${d.counts[s] === null ? 'did not answer' : d.counts[s]}</span>`).join('')}</div>` : '';
     return `
-      <h1 class="page-title">Discover</h1>
-      <p class="sub">Free, openly licensed songs from the Internet Archive${jam ? ' and Jamendo' : ''}. Each song shows its license, and you can save the ones you like.</p>
+      <h1 class="h-page">Discover</h1>
+      <p class="lead">Free music with no account needed. Each song shows its license, and you can save the ones you like.</p>
       <div class="dsearch">
-        <input id="dq" class="field" type="search" placeholder="Search for a song, artist or album" value="${esc(d.q)}" autocomplete="off" aria-label="Search online music">
-        <button class="btn green" data-act="dsearch">Search</button>
+        <input id="dq" class="field" type="search" placeholder="Song, artist or album" value="${esc(d.q)}" autocomplete="off" aria-label="Search online music">
+        <button class="btn primary" data-act="dsearch">${icon('search')}Search</button>
       </div>
-      <div class="chips">${chip('all', 'All sources')}${chip('ia', 'Internet Archive')}${chip('jm', 'Jamendo')}</div>
-      ${!jam ? `<p class="note">Jamendo is off until you add a free Jamendo key in <button class="linkbtn" data-go="settings">Settings</button>.</p>` : ''}
-      ${d.error ? `<div class="banner err">${esc(d.error)}</div>` : ''}
+      <div class="chips scroll"><button class="chip${d.genre ? '' : ' on'}" data-dgenre="">Any genre</button>${genreChips(GENRES, d.genre, 'data-dgenre')}</div>
+      <div class="chips scroll">${chip('all', 'All sources')}${chip('ia', 'Internet Archive')}${chip('au', 'Audius')}${chip('wc', 'Commons')}${chip('loc', 'Library of Congress')}${jam ? chip('jm', 'Jamendo') : ''}</div>
+      ${d.error ? `<div class="banner${d.failedAll ? ' err' : ''}"><span class="bt">${icon('info')}<span>${esc(d.error)}</span></span></div>` : ''}
+      ${counts}
+      ${body}`;
+  }
+
+  function viewRadio() {
+    const r = state.radio;
+    const keys = visibleKeys(r.keys);
+    state.viewKeys = keys;
+    let body;
+    if (r.loading) body = `${skeleton()}<p class="note" role="status">Finding stations…</p>`;
+    else if (keys.length) body = listBody(keys);
+    else if (r.searched && !r.error) body = emptyState('radio', 'No working stations', 'Try another genre or name.');
+    else body = '';
+    return `
+      <h1 class="h-page">Radio</h1>
+      <p class="lead">Live stations from the Radio Browser directory. Each one plays straight from the station, so there is no seeking or skipping ahead.</p>
+      <div class="dsearch">
+        <input id="rq" class="field" type="search" placeholder="Station name" value="${esc(r.q)}" autocomplete="off" aria-label="Search radio stations">
+        <button class="btn primary" data-act="rsearch">${icon('search')}Search</button>
+      </div>
+      <div class="chips scroll">${genreChips(RADIO_GENRES, r.genre, 'data-rgenre')}</div>
+      <p class="note">Only working stations with a secure (https) stream are listed. Stations from operators that do not allow third-party players are left out.</p>
+      ${r.error ? `<div class="banner err"><span class="bt">${icon('info')}<span>${esc(r.error)}</span></span></div>` : ''}
+      ${body}`;
+  }
+
+  function viewAlbum() {
+    const a = state.album;
+    if (!a) { state.view = 'discover'; return viewDiscover(); }
+    const it = a.item;
+    const keys = visibleKeys(a.keys);
+    state.viewKeys = keys;
+    const total = keys.reduce((s, k) => s + ((byKey.get(k) || {}).duration || 0), 0);
+    const lic = licShort(it);
+    let body;
+    if (a.loading) body = `${skeleton(5)}<p class="note" role="status">Loading songs…</p>`;
+    else if (a.error) body = `<div class="banner err"><span class="bt">${icon('info')}<span>${esc(a.error)}</span></span></div>`;
+    else body = keys.length ? listBody(keys) : emptyState('disc', 'No songs to show', 'This album has nothing Tunebox can play.');
+    return `
+      <p class="back"><button class="linkbtn back-link" data-go="discover">${icon('chevleft')}Discover</button></p>
+      ${heroHTML({
+        kind: 'Album', title: it.title, art: art(it), hue: hueOf(seedOf(it)),
+        meta: `<div class="meta">${esc(it.artist || 'Unknown artist')}${lic.text ? ` · <span class="lic${lic.cls}">${esc(lic.text)}</span>` : ''}</div><div class="meta">${a.loading ? '' : `${plural(keys.length, 'song')}${total ? ` · ${fmtLong(total)}` : ''}`}</div>`
+      })}
+      <div class="actions">
+        ${keys.length ? `<button class="play-big" data-act="play-album" aria-label="Play album">${icon('play')}</button>
+        <button class="btn ghost" data-act="shuffle-album">${icon('shuffle')}Shuffle</button>
+        <button class="btn ghost" data-act="save-album">${icon('heart')}Save all to library</button>` : ''}
+        <button class="btn ghost" data-act="info-album">${icon('info')}Credits</button>
+      </div>
       ${body}`;
   }
 
   function viewPlaylists() {
     state.viewKeys = [];
     return `
-      <h1 class="page-title">Playlists</h1>
-      <div class="actions"><button class="btn green" data-act="newpl">New playlist</button></div>
-      ${state.playlists.length ? `<div class="grid">${state.playlists.map(plCard).join('')}</div>` : `<div class="empty">No playlists yet.</div>`}`;
+      <h1 class="sr">Playlists</h1>
+      ${tabs('playlists')}
+      <div class="actions"><button class="btn primary" data-act="newpl">${icon('plus')}New playlist</button></div>
+      ${state.playlists.length ? `<div class="grid">${state.playlists.map(plCard).join('')}</div>` : emptyState('listplus', 'No playlists yet', 'Group songs your way. Use the menu on any song to add it to a playlist.')}`;
   }
 
   function viewPlaylist() {
     const pl = findPl(state.plId);
     if (!pl) { state.view = 'home'; state.plId = null; return viewHome(); }
-    const tracks = pl.keys.map((k) => byKey.get(k)).filter(Boolean);
+    const tracks = pl.keys.map((k) => byKey.get(k)).filter((t) => t && ncOk(t));
     state.viewKeys = tracks.map((t) => t.key);
     const total = tracks.reduce((s, t) => s + (t.duration || 0), 0);
     return `
-      <div class="hero">${art(tracks[0] || null, 'cover-big')}
-        <div>
-          <div class="kind">Playlist</div>
-          <h1>${esc(pl.name)}</h1>
-          <div class="sub">${tracks.length} song${tracks.length === 1 ? '' : 's'}${total ? ` · ${fmtLong(total)}` : ''}</div>
-        </div>
-      </div>
+      <p class="back"><button class="linkbtn back-link" data-go="playlists">${icon('chevleft')}Playlists</button></p>
+      ${heroHTML({ kind: 'Playlist', title: pl.name, tracks, hue: hueOf(pl.name), meta: `<div class="meta">${plural(tracks.length, 'song')}${total ? ` · ${fmtLong(total)}` : ''}</div>` })}
       <div class="actions">
-        ${tracks.length ? `<button class="play-big" data-act="play-pl" aria-label="Play playlist">${ICON.play}</button>
-        <button class="btn ghost" data-act="shuffle-pl">Shuffle</button>` : ''}
-        <button class="btn ghost" data-act="rename-pl">Rename</button>
-        <button class="btn ghost" data-act="delete-pl">Delete</button>
+        ${tracks.length ? `<button class="play-big" data-act="play-pl" aria-label="Play playlist">${icon('play')}</button>
+        <button class="btn ghost" data-act="shuffle-pl">${icon('shuffle')}Shuffle</button>` : ''}
+        <button class="btn ghost" data-act="rename-pl">${icon('edit')}Rename</button>
+        <button class="btn ghost" data-act="delete-pl">${icon('trash')}Delete</button>
       </div>
-      ${tracks.length ? thead() + `<div class="list">${tracks.map((t, i) => rowHTML(t, i)).join('')}</div>` : `<div class="empty">This playlist is empty. Use the dots on any song to add it here.</div>`}`;
+      ${tracks.length ? listBody(state.viewKeys, false) : emptyState('listplus', 'This playlist is empty', 'Use the dots on any song to add it here.')}`;
   }
 
   function viewSettings() {
     state.viewKeys = [];
     const localCount = state.tracks.filter((t) => t.type !== 'remote' && inLibrary(t)).length;
     const remoteCount = state.tracks.filter((t) => t.type === 'remote' && inLibrary(t)).length;
+    const theme = getTheme(), accent = getAccent(), nc = getNC();
+    const seg = (items, cur, attr, label) => `<div class="seg" role="radiogroup" aria-label="${label}">${items.map(([v, l]) => `<button role="radio" aria-checked="${cur === v}" class="${cur === v ? 'on' : ''}" ${attr}="${v}">${l}</button>`).join('')}</div>`;
+    const src = (id, name, text) => `<li><i class="dot" style="--h:${SRC_HUE[id]}"></i><div><b>${name}</b><span>${text}</span></div></li>`;
     return `
-      <h1 class="page-title">Settings</h1>
+      <h1 class="h-page">Settings</h1>
       <div class="setting">
-        <h3>Jamendo key</h3>
+        <h3 class="set-title">Appearance</h3>
+        <p class="sub">Choose a theme and the color Tunebox uses for buttons and highlights.</p>
+        ${seg([['dark', 'Dark'], ['light', 'Light'], ['auto', 'Match device']], theme, 'data-theme-set', 'Theme')}
+        <div class="swatches" role="radiogroup" aria-label="Accent color">${ACCENTS.map(([id, label, c]) => `<button class="swatch${accent === id ? ' on' : ''}" role="radio" aria-checked="${accent === id}" data-accent-set="${id}" style="background:${c}" title="${label}" aria-label="${label}">${icon('check')}</button>`).join('')}</div>
+      </div>
+      <div class="setting">
+        <h3 class="set-title">Stream quality</h3>
+        <p class="sub">Best plays lossless FLAC from the Internet Archive when it exists. Smaller plays 128 kbps MP3 to save mobile data.</p>
+        ${seg([['best', 'Best'], ['smaller', 'Smaller']], getQuality(), 'data-quality', 'Stream quality')}
+      </div>
+      <div class="setting">
+        <div class="set-row">
+          <div>
+            <h3 class="set-title">Non-commercial songs</h3>
+            <p class="sub">Some Creative Commons songs (CC BY-NC) may be used only for non-commercial purposes. Tunebox is free and has no ads or payments, so they are included. If you use your copy of Tunebox to earn money, for example with ads, switch this off.</p>
+          </div>
+          <button class="switch" role="switch" aria-checked="${nc}" data-nc="${nc ? 'off' : 'on'}" aria-label="Include non-commercial songs"></button>
+        </div>
+      </div>
+      <div class="setting">
+        <h3 class="set-title">Jamendo key</h3>
         <p class="sub">Jamendo needs a free client ID. Create one at developer.jamendo.com and paste it here. It stays on this device.</p>
         <div class="inline">
           <input id="jamKey" class="field" type="text" value="${esc(getJamKey())}" placeholder="Paste your Jamendo client ID" autocomplete="off" aria-label="Jamendo client ID">
-          <button class="btn green" data-act="save-jam">Save</button>
+          <button class="btn primary" data-act="save-jam">Save</button>
           <button class="btn ghost" data-act="clear-jam">Remove</button>
         </div>
       </div>
       <div class="setting">
-        <h3>Stream quality</h3>
-        <p class="sub">Best plays lossless FLAC from the Internet Archive when it exists. Smaller plays 128 kbps MP3 to save mobile data.</p>
-        <div class="chips">
-          <button class="chip${getQuality() === 'best' ? ' on' : ''}" data-quality="best">Best</button>
-          <button class="chip${getQuality() === 'smaller' ? ' on' : ''}" data-quality="smaller">Smaller</button>
-        </div>
+        <h3 class="set-title">Where the music comes from</h3>
+        <p class="sub">None of these needs an account. Every song shows its license, and Credits in the song menu gives a line to copy. Credit the artist and keep the license when you share a song.</p>
+        <ul class="srcs">
+          ${src('ia', 'Internet Archive', 'Creative Commons and public-domain music from its netlabel, Jamendo, Free Music Archive and community collections. The Archive shows the license the uploader declared and does not check it.')}
+          ${src('au', 'Audius', 'Independent artists, streamed under the Audius Open Music License. Artists can opt out.')}
+          ${src('wc', 'Wikimedia Commons', 'Music under free licenses, mostly classical, historic and folk.')}
+          ${src('loc', 'Library of Congress', 'National Jukebox recordings published in 1922 or earlier (US public domain).')}
+          ${src('rb', 'Radio', 'Live stations from the Radio Browser directory. The audio belongs to each station.')}
+          ${src('jm', 'Jamendo (optional)', 'Creative Commons music, with your own free client ID.')}
+        </ul>
       </div>
       <div class="setting">
-        <h3>Sources and licenses</h3>
-        <p class="sub">Internet Archive: openly licensed audio (Creative Commons and public domain). Jamendo: Creative Commons music from independent artists. Credit the artist and keep the license when you share a song.</p>
+        <h3 class="set-title">Hidden items</h3>
+        <p class="sub">${plural(hiddenKeys.size, 'item')} (songs, albums or stations) hidden from search results and lists.</p>
+        <div class="inline"><button class="btn ghost" data-act="unhide"${hiddenKeys.size ? '' : ' disabled'}>${icon('eyeoff')}Show hidden items again</button></div>
       </div>
       <div class="setting">
-        <h3>Your data</h3>
-        <p class="sub">${localCount} local song${localCount === 1 ? '' : 's'} · ${remoteCount} saved online song${remoteCount === 1 ? '' : 's'} · ${state.playlists.length} playlist${state.playlists.length === 1 ? '' : 's'}</p>
-        <div class="inline"><button class="btn danger" data-act="erase-all">Erase library and playlists</button></div>
+        <h3 class="set-title">Your data</h3>
+        <p class="sub">${plural(localCount, 'local song')} · ${plural(remoteCount, 'saved online song')} · ${plural(state.playlists.length, 'playlist')}</p>
+        <div class="inline"><button class="btn danger" data-act="erase-all">${icon('trash')}Erase library and playlists</button></div>
       </div>
       <p class="fine">Tunebox ${VERSION}</p>`;
   }
+
+  // Keyboard users keep their place when a list is drawn again.
+  const FOCUS_ATTRS = ['data-more', 'data-heart', 'data-key', 'data-item', 'data-pl', 'data-act', 'data-go', 'data-dgenre', 'data-dsrc', 'data-rgenre', 'data-gtile', 'data-nc', 'data-quality', 'data-theme-set', 'data-accent-set'];
+  const focusToken = (el) => { for (const a of FOCUS_ATTRS) if (el.hasAttribute(a)) return [a, el.getAttribute(a)]; return null; };
 
   function renderMain() {
     const v = state.view;
@@ -1116,73 +2208,168 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     if (v === 'library') html = viewLibrary();
     else if (v === 'search') html = viewSearch();
     else if (v === 'discover') html = viewDiscover();
+    else if (v === 'radio') html = viewRadio();
+    else if (v === 'album') html = viewAlbum();
     else if (v === 'playlists') html = viewPlaylists();
     else if (v === 'playlist') html = viewPlaylist();
     else if (v === 'settings') html = viewSettings();
     else html = viewHome();
+    // Results can arrive while the listener is typing. Keep their cursor where it was.
+    const a = document.activeElement;
+    const inside = a && els.content.contains(a);
+    const keep = inside && a.id && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')
+      ? { id: a.id, from: a.selectionStart, to: a.selectionEnd } : null;
+    const tok = inside && !keep && document.body.classList.contains('kbd') ? focusToken(a) : null;
     els.content.innerHTML = html;
-  }
-
-  function renderNav() {
-    const on = (v) => (state.view === v ? ' on' : '');
-    const navBtn = (view, icon, label) => `<button class="nav${on(view)}" data-go="${view}"><span class="ico">${icon}</span>${label}</button>`;
-    els.side.innerHTML = `
-      <div class="brand">Tunebox</div>
-      ${navBtn('home', '&#8962;', 'Home')}
-      ${navBtn('search', '&#8981;', 'Search')}
-      ${navBtn('discover', '&#10038;', 'Discover')}
-      ${navBtn('library', '&#9636;', 'Library')}
-      <div class="label">Playlists</div>
-      <button class="nav" data-act="newpl"><span class="ico">+</span>New playlist</button>
-      ${state.playlists.map((p) => `<button class="nav pl-nav${state.view === 'playlist' && state.plId === p.id ? ' on' : ''}" data-pl="${esc(p.id)}" title="${esc(p.name)}">${esc(p.name)}</button>`).join('')}
-      <div class="label">App</div>
-      ${navBtn('settings', '&#9881;', 'Settings')}
-      <div class="fine-side">Your files stay on this device.</div>`;
-    const pls = state.view === 'playlists' || state.view === 'playlist';
-    els.bottom.innerHTML = `
-      <button class="${on('home').trim()}" data-go="home"><span>&#8962;</span>Home</button>
-      <button class="${on('search').trim()}" data-go="search"><span>&#8981;</span>Search</button>
-      <button class="${on('discover').trim()}" data-go="discover"><span>&#10038;</span>Discover</button>
-      <button class="${on('library').trim()}" data-go="library"><span>&#9636;</span>Library</button>
-      <button class="${pls ? 'on' : ''}" data-go="playlists"><span>&#9835;</span>Playlists</button>`;
-  }
-
-  function paintControls() {
-    const t = byKey.get(state.current);
-    els.npTitle.textContent = t ? (t.title || t.name) : 'Nothing playing';
-    const who = t ? [t.artist || 'Unknown artist', t.license].filter(Boolean).join(' · ') : '';
-    els.npArtist.textContent = t ? who : (libTracks().length ? 'Pick a song to start' : 'Add music to begin');
-    els.npArt.innerHTML = t && t.cover ? `<img src="${esc(t.cover)}" alt="" onerror="this.parentNode.innerHTML='&#9835;'">` : '&#9835;';
-    els.play.innerHTML = audio.paused ? ICON.play : ICON.pause;
-    els.play.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
-    els.shuffleBtn.classList.toggle('on', state.shuffle);
-    els.repeatBtn.classList.toggle('on', state.repeat !== 'off');
-    els.repeatBtn.querySelector('.rep1').hidden = state.repeat !== 'one';
-    updateSeek();
-    syncMediaSession();
-  }
-
-  function updateSeek() {
-    const d = audio.duration, c = audio.currentTime || 0;
-    const ok = isFinite(d) && d > 0;
-    els.cur.textContent = fmt(c);
-    els.dur.textContent = ok ? fmt(d) : '0:00';
-    if (!seeking) {
-      const p = ok ? Math.min(1, c / d) : 0;
-      els.seek.value = Math.round(p * 1000);
-      els.seek.style.setProperty('--p', (p * 100).toFixed(2) + '%');
+    if (keep) {
+      const n = document.getElementById(keep.id);
+      if (n) { n.focus(); try { n.setSelectionRange(keep.from, keep.to); } catch (e) { /* not a text field */ } }
+    } else if (tok) {
+      const n = Array.from(els.content.querySelectorAll(`[${tok[0]}]`)).find((x) => x.getAttribute(tok[0]) === tok[1]);
+      if (n) n.focus();
     }
   }
 
-  function setVolUI() { els.vol.style.setProperty('--p', (audio.volume * 100).toFixed(0) + '%'); }
+  function renderNav() {
+    const act = (v) => state.view === v || (v === 'discover' && state.view === 'album') || (v === 'library' && state.view === 'playlists');
+    const navBtn = (view, ic, label) => `<button class="nav${act(view) ? ' on' : ''}" data-go="${view}"${act(view) ? ' aria-current="page"' : ''}>${icon(ic)}<span class="nav-t">${label}</span></button>`;
+    els.side.innerHTML = `
+      <div class="brand">${LOGO}<span>Tunebox</span></div>
+      <nav class="nav-group" aria-label="Main">
+        ${navBtn('home', 'home', 'Home')}
+        ${navBtn('search', 'search', 'Search')}
+        ${navBtn('discover', 'compass', 'Discover')}
+        ${navBtn('radio', 'radio', 'Radio')}
+        ${navBtn('library', 'library', 'Library')}
+      </nav>
+      <div class="side-head"><span>Playlists</span><button class="icon-btn sm" data-act="newpl" aria-label="New playlist" title="New playlist">${icon('plus')}</button></div>
+      <div class="pl-list">${state.playlists.map((p) => `<button class="nav pl-nav${state.view === 'playlist' && state.plId === p.id ? ' on' : ''}" data-pl="${esc(p.id)}" title="${esc(p.name)}"><span class="pl-dot" style="${hueVars(hueOf(p.name))}"></span><span class="nav-t">${esc(p.name)}</span></button>`).join('')}</div>
+      <div class="side-foot">
+        ${navBtn('settings', 'sliders', 'Settings')}
+        <div class="fine-side">Your files stay on this device.</div>
+      </div>`;
+    const bn = (view, ic, label) => `<button class="${act(view) ? 'on' : ''}" data-go="${view}"${act(view) ? ' aria-current="page"' : ''}><span class="bi">${icon(ic)}</span>${label}</button>`;
+    els.bottom.innerHTML = bn('home', 'home', 'Home') + bn('search', 'search', 'Search') + bn('discover', 'compass', 'Discover') + bn('radio', 'radio', 'Radio') + bn('library', 'library', 'Library');
+  }
+
+  /* ---------- the player bar and the full player ---------- */
+  const ctl = (name) => document.querySelectorAll(`[data-ctl="${name}"]`);
+
+  function paintControls() {
+    const t = byKey.get(state.current);
+    const playing = !audio.paused;
+    document.body.classList.toggle('playing', playing);
+    els.npTitle.textContent = t ? (t.title || t.name) : 'Nothing playing';
+    els.npArtist.textContent = t ? (t.artist || (t.live ? 'Live radio' : 'Unknown artist')) : (libTracks().length ? 'Pick a song to start' : 'Add music to begin');
+    els.npArt.innerHTML = art(t, 'thumb');
+    document.title = t ? `${t.title || t.name} · Tunebox` : 'Tunebox';
+    const rem = !!(t && t.type === 'remote');
+    const saved = rem && inLibrary(t);
+    [els.npHeart, els.npHeart2].forEach((b) => {
+      b.hidden = !rem;
+      b.dataset.heart = t ? t.key : '';
+      b.classList.toggle('on', saved);
+      b.innerHTML = icon('heart', saved ? 'f' : '');
+      b.setAttribute('aria-pressed', String(saved));
+      b.setAttribute('aria-label', saved ? 'Remove from library' : (t && t.live ? 'Save station' : 'Save to library'));
+    });
+    els.seeks.forEach((s) => { s.disabled = !!(t && t.live); });
+    ctl('play').forEach((b) => { b.innerHTML = icon(playing ? 'pause' : 'play'); b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); b.title = playing ? 'Pause' : 'Play'; });
+    ctl('shuffle').forEach((b) => { b.classList.toggle('on', state.shuffle); b.setAttribute('aria-pressed', String(state.shuffle)); b.title = state.shuffle ? 'Shuffle on' : 'Shuffle off'; });
+    ctl('repeat').forEach((b) => {
+      b.classList.toggle('on', state.repeat !== 'off');
+      b.setAttribute('aria-pressed', String(state.repeat !== 'off'));
+      b.title = state.repeat === 'one' ? 'Repeat one' : state.repeat === 'all' ? 'Repeat all' : 'Repeat off';
+      b.querySelector('.rep1').hidden = state.repeat !== 'one';
+    });
+    updateSeek();
+    syncMediaSession();
+    if (npOpen) paintNowPlaying();
+  }
+
+  function updateSeek() {
+    if (isLive()) {   // a live stream has no length and cannot be seeked
+      els.curs.forEach((e) => { e.textContent = 'LIVE'; });
+      els.durs.forEach((e) => { e.textContent = ''; });
+      els.seeks.forEach((s) => { s.value = 0; s.style.setProperty('--p', '0%'); });
+      els.miniBar.style.transform = 'scaleX(0)';
+      return;
+    }
+    const d = audio.duration, c = audio.currentTime || 0;
+    const ok = isFinite(d) && d > 0;
+    els.curs.forEach((e) => { e.textContent = fmt(c); });
+    els.durs.forEach((e) => { e.textContent = ok ? fmt(d) : '0:00'; });
+    if (!seeking) {
+      const p = ok ? Math.min(1, c / d) : 0;
+      els.seeks.forEach((s) => { s.value = Math.round(p * 1000); s.style.setProperty('--p', (p * 100).toFixed(2) + '%'); });
+      els.miniBar.style.transform = `scaleX(${p.toFixed(4)})`;
+    }
+  }
+
+  function syncVol() {
+    const v = audio.muted ? 0 : audio.volume;
+    els.vols.forEach((s) => { s.value = v; s.style.setProperty('--p', (v * 100).toFixed(0) + '%'); });
+    ctl('mute').forEach((b) => { b.innerHTML = icon(v === 0 ? 'mute' : 'volume'); b.setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute'); });
+  }
+
+  // The full player: big cover, controls, and what plays next.
+  let npOpen = false, npReturn = null;
+  function paintNowPlaying() {
+    const t = byKey.get(state.current);
+    if (!t) { closeNowPlaying(); return; }
+    els.nps.style.setProperty('--h', hueOf(seedOf(t)));
+    els.npFrom.textContent = state.from || 'Your library';
+    els.npCover.innerHTML = art(t);
+    els.npT1.textContent = t.title || t.name;
+    els.npT2.textContent = t.artist || (t.live ? 'Live radio' : 'Unknown artist');
+    els.npMore.dataset.more = t.key;
+    const lic = licShort(t);
+    els.npBadges.innerHTML = [
+      t.live ? '<span class="fmt live">LIVE</span>' : t.format ? `<span class="fmt${hiRes(t) ? ' hi' : ''}">${esc(t.format.toUpperCase())}</span>` : '',
+      lic.text ? `<span class="lic${lic.cls}">${esc(lic.text)}</span>` : '',
+      `<span>${t.type === 'remote' ? esc(SOURCE_NAME[t.source] || 'Online') : 'From your device'}</span>`
+    ].join('');
+    const from = Math.max(0, state.pos + 1);
+    const upcoming = state.order.slice(from, from + 40).map((k, j) => ({ t: byKey.get(k), at: from + j })).filter((x) => x.t);
+    els.npQueue.innerHTML = `
+      <div class="q-head"><h3 class="h-sec">Up next</h3><span class="muted">${upcoming.length ? plural(state.order.length - from, 'song') : ''}</span></div>
+      ${upcoming.length ? upcoming.map(({ t: q, at }) => `<div class="q-row" data-q="${at}" tabindex="0" role="button" aria-label="Play ${esc(q.title || q.name)}">${art(q, 'thumb')}<div class="ti-txt"><div class="t1">${esc(q.title || q.name)}</div><div class="t2"><span class="a">${esc(q.artist || (q.live ? 'Live radio' : 'Unknown artist'))}</span></div></div><span class="d">${q.live ? 'LIVE' : q.duration ? fmt(q.duration) : ''}</span></div>`).join('')
+        : emptyState('queue', 'Nothing queued', 'Songs you start from a list play in that order, and the rest show up here.')}`;
+  }
+  function openNowPlaying(toQueue) {
+    if (!state.current) { toast(libTracks().length ? 'Pick a song to start' : 'Add music to begin'); return; }
+    if (!npOpen) npReturn = document.activeElement;
+    npOpen = true;
+    paintNowPlaying();
+    els.nps.classList.add('open');
+    els.npBody.scrollTop = 0;
+    if (toQueue && isPhone()) els.npQueue.scrollIntoView(true);
+    else { const c = $('#npClose'); if (c) c.focus(); }
+  }
+  function closeNowPlaying() {
+    if (!npOpen) return;
+    npOpen = false;
+    els.nps.classList.remove('open');
+    if (npReturn && npReturn.focus && document.body.contains(npReturn)) { try { npReturn.focus(); } catch (e) { /* gone */ } }
+    npReturn = null;
+  }
 
   function renderAll() { renderMain(); renderNav(); paintControls(); }
 
-  function navigate(view, plId = null) {
+  const navStack = [];   // screens to go back to
+  function navigate(view, plId = null, isBack = false) {
+    if (!isBack && (state.view !== view || state.plId !== plId)) {
+      navStack.push({ view: state.view, plId: state.plId });
+      if (navStack.length > 30) navStack.shift();
+    }
     state.view = view;
     state.plId = plId;
     els.main.scrollTop = 0;
     renderAll();
+    els.content.classList.remove('enter');
+    void els.content.offsetWidth;   // restart the entrance animation
+    els.content.classList.add('enter');
+    if (view === 'radio' && !state.radio.searched) doRadio();
   }
 
   /* ---------- settings actions ---------- */
@@ -1191,7 +2378,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     if (!v) { localStorage.removeItem(JAM_KEY); toast('Jamendo key removed'); renderMain(); return; }
     toast('Checking the key…', 6000);
     try {
-      await searchJM('test', v, 1);
+      await searchJM({ q: 'test', key: v, limit: 1 });
       localStorage.setItem(JAM_KEY, v);
       toast('Jamendo key saved and working');
     } catch (e) {
@@ -1219,7 +2406,10 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     state.order = [];
     state.pos = -1;
     state.current = null;
-    state.disc = { q: '', src: 'all', loading: false, error: '', keys: [], searched: false };
+    state.disc = newDisc();
+    state.radio = newRadio();
+    state.album = null;
+    itemByKey.clear();
     localStorage.removeItem(STORE);
     save();
     navigate('home');
@@ -1240,18 +2430,23 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     } catch (e) { /* not supported here */ }
   }
   if ('mediaSession' in navigator) {
-    const handlers = { play: () => audio.play().catch(() => {}), pause: () => audio.pause(), previoustrack: prev, nexttrack: () => next(false) };
+    const handlers = { play: resume, pause: () => audio.pause(), previoustrack: prev, nexttrack: () => next(false) };
     Object.entries(handlers).forEach(([action, fn]) => { try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) { /* action not supported */ } });
   }
 
   /* ---------- audio element events ---------- */
   audio.addEventListener('timeupdate', updateSeek);
-  audio.addEventListener('play', () => { paintControls(); renderMain(); });
-  audio.addEventListener('pause', () => { paintControls(); renderMain(); });
+  audio.addEventListener('play', paintControls);
+  audio.addEventListener('pause', paintControls);
+  audio.addEventListener('volumechange', syncVol);
   audio.addEventListener('loadedmetadata', () => {
     const t = byKey.get(state.current);
     if (t) {
       t.retried = false;
+      if (t.resumeAt > 1 && isFinite(audio.duration)) {   // carrying on after a refreshed stream link
+        try { audio.currentTime = Math.min(t.resumeAt, Math.max(0, audio.duration - 1)); } catch (e) { /* not seekable yet */ }
+      }
+      t.resumeAt = 0;
       // The real duration from the audio file wins over catalog metadata.
       if ((t.type === 'remote' || !t.duration) && isFinite(audio.duration) && audio.duration > 0) {
         t.duration = audio.duration;
@@ -1266,9 +2461,10 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     const t = byKey.get(state.current);
     if (!t || !audio.getAttribute('src')) return;
     if (t.type === 'remote' && !t.retried) {
-      // Stream links can expire. Fetch a fresh one once before giving up.
+      // Stream links can expire (Audius links last only a few minutes). Fetch a fresh one once and carry on from the same spot.
       t.retried = true;
-      t.url = null;
+      t.resumeAt = t.live ? 0 : (audio.currentTime || 0);
+      if (['ia', 'au', 'jm', 'rb'].includes(t.source)) t.url = null;   // these can ask for a new address; the others try the same one again
       loadAndPlay(t.key);
       return;
     }
@@ -1290,10 +2486,46 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
       case 'rename-pl': return renamePlaylist();
       case 'delete-pl': return deletePlaylist();
       case 'dsearch': return doDiscover();
+      case 'rsearch': return doRadio();
+      case 'play-album': return playList(visibleKeys(state.album ? state.album.keys : []), false);
+      case 'shuffle-album': return playList(visibleKeys(state.album ? state.album.keys : []), true);
+      case 'save-album': return saveAlbum();
+      case 'info-album': return state.album ? showInfo(state.album.item.key) : undefined;
+      case 'unhide': hiddenKeys.clear(); saveHidden(); toast('Hidden items are back'); return renderMain();
       case 'save-jam': return saveJamKey();
       case 'clear-jam': localStorage.removeItem(JAM_KEY); toast('Jamendo key removed'); return renderMain();
       case 'erase-all': return eraseAll();
+      case 'np-open': return openNowPlaying(false);
+      case 'np-queue': return openNowPlaying(true);
+      case 'np-close': return closeNowPlaying();
+      case 'search-online': {
+        state.disc.q = state.query.trim();
+        state.disc.genre = '';
+        state.disc.src = 'all';
+        els.search.value = '';
+        state.query = '';
+        navigate('discover');
+        return doDiscover();
+      }
     }
+  }
+
+  // Genre tiles open Discover with that genre chosen.
+  function openGenre(id) {
+    state.disc.genre = id;
+    state.disc.src = 'all';
+    if (state.view !== 'discover') navigate('discover');
+    doDiscover();
+  }
+
+  // The player buttons, in the bar and in the full player.
+  function control(name) {
+    if (name === 'play') togglePlay();
+    else if (name === 'prev') prev();
+    else if (name === 'next') next(false);
+    else if (name === 'shuffle') toggleShuffle();
+    else if (name === 'repeat') cycleRepeat();
+    else if (name === 'mute') audio.muted = !audio.muted;
   }
 
   document.addEventListener('click', (e) => {
@@ -1301,54 +2533,99 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     const more = t.closest('[data-more]');
     if (more) { e.stopPropagation(); openMenu(more, more.dataset.more); return; }
     if (!t.closest('#menu')) closeMenu();
+    const heart = t.closest('[data-heart]');
+    if (heart) { if (heart.dataset.heart) toggleSaved(heart.dataset.heart); return; }
+    const ctlBtn = t.closest('[data-ctl]');
+    if (ctlBtn) { control(ctlBtn.dataset.ctl); return; }
     const act = t.closest('[data-act]');
     if (act) { doAction(act.dataset.act); return; }
+    const gtile = t.closest('[data-gtile]');
+    if (gtile) { openGenre(gtile.dataset.gtile); return; }
+    const theme = t.closest('[data-theme-set]');
+    if (theme) { localStorage.setItem(THEME_KEY, theme.dataset.themeSet); applyLook(); renderMain(); return; }
+    const accent = t.closest('[data-accent-set]');
+    if (accent) { localStorage.setItem(ACCENT_KEY, accent.dataset.accentSet); applyLook(); renderAll(); return; }
+    const q = t.closest('[data-q]');
+    if (q) { jumpTo(+q.dataset.q); return; }
     const dsrc = t.closest('[data-dsrc]');
-    if (dsrc) { state.disc.src = dsrc.dataset.dsrc; renderMain(); return; }
+    if (dsrc) { state.disc.src = dsrc.dataset.dsrc; if (state.disc.searched) doDiscover(); else renderMain(); return; }
+    const dgenre = t.closest('[data-dgenre]');
+    if (dgenre) { state.disc.genre = dgenre.dataset.dgenre; doDiscover(); return; }
+    const rgenre = t.closest('[data-rgenre]');
+    if (rgenre) { state.radio.genre = rgenre.dataset.rgenre; doRadio(); return; }
+    const nc = t.closest('[data-nc]');
+    if (nc) { localStorage.setItem(NC_KEY, nc.dataset.nc); renderMain(); toast(nc.dataset.nc === 'off' ? 'Non-commercial songs are hidden' : 'Non-commercial songs are included'); return; }
+    const copy = t.closest('[data-copy]');
+    if (copy) { copyText(($('#creditText') || {}).value || ''); return; }
     const quality = t.closest('[data-quality]');
     if (quality) { localStorage.setItem(QUALITY_KEY, quality.dataset.quality); renderMain(); toast(quality.dataset.quality === 'smaller' ? 'Smaller streams on' : 'Best quality on'); return; }
     const go = t.closest('[data-go]');
     if (go) { navigate(go.dataset.go); return; }
     const pl = t.closest('[data-pl]');
     if (pl) { navigate('playlist', pl.dataset.pl); return; }
+    const item = t.closest('[data-item]');
+    if (item) { openAlbum(item.dataset.item); return; }
     const row = t.closest('[data-key]');
-    if (row) playKey(row.dataset.key, state.viewKeys);
-  });
-
-  /* ---------- player controls ---------- */
-  els.play.addEventListener('click', togglePlay);
-  els.prev.addEventListener('click', prev);
-  els.next.addEventListener('click', () => next(false));
-  els.shuffleBtn.addEventListener('click', toggleShuffle);
-  els.repeatBtn.addEventListener('click', cycleRepeat);
-
-  els.seek.addEventListener('input', () => {
-    seeking = true;
-    const d = audio.duration;
-    if (isFinite(d) && d > 0) {
-      const p = els.seek.value / 1000;
-      els.cur.textContent = fmt(p * d);
-      els.seek.style.setProperty('--p', (p * 100).toFixed(2) + '%');
+    if (row) {
+      if (row.dataset.key === state.current && !audio.paused) { audio.pause(); return; }   // clicking the song that plays pauses it
+      playKey(row.dataset.key, state.viewKeys);
     }
   });
-  els.seek.addEventListener('change', () => {
-    const d = audio.duration;
-    if (isFinite(d) && d > 0) audio.currentTime = (els.seek.value / 1000) * d;
-    seeking = false;
+
+  // Jumps to a song in the queue shown in the full player.
+  function jumpTo(at) {
+    const k = state.order[at];
+    if (!k || !playable(byKey.get(k))) { toast('That song cannot play'); return; }
+    state.pos = at;
+    loadAndPlay(k);
+  }
+
+  /* ---------- player controls ---------- */
+  els.seeks.forEach((sl) => {
+    sl.addEventListener('input', () => {
+      seeking = true;
+      const d = audio.duration;
+      if (isFinite(d) && d > 0) {
+        const p = sl.value / 1000;
+        els.curs.forEach((e) => { e.textContent = fmt(p * d); });
+        els.seeks.forEach((o) => { o.value = sl.value; o.style.setProperty('--p', (p * 100).toFixed(2) + '%'); });
+      }
+    });
+    sl.addEventListener('change', () => {
+      const d = audio.duration;
+      if (isFinite(d) && d > 0) audio.currentTime = (sl.value / 1000) * d;
+      seeking = false;
+    });
   });
 
-  els.vol.addEventListener('input', () => { audio.volume = +els.vol.value; setVolUI(); save(); });
+  const topbar = $('.topbar');
+  els.main.addEventListener('scroll', () => topbar.classList.toggle('stuck', els.main.scrollTop > 6), { passive: true });
+
+  els.vols.forEach((v) => v.addEventListener('input', () => {
+    audio.volume = +v.value;
+    if (audio.muted && audio.volume > 0) audio.muted = false;
+    syncVol();
+    save();
+  }));
 
   els.search.addEventListener('input', () => {
     state.query = els.search.value;
-    if (state.view !== 'search') { state.view = 'search'; state.plId = null; }
+    if (state.view !== 'search') {
+      navStack.push({ view: state.view, plId: state.plId });
+      state.view = 'search';
+      state.plId = null;
+    }
     renderAll();
   });
 
   // Discover search box: keep the typed text in state so re-renders don't lose it.
-  document.addEventListener('input', (e) => { if (e.target.id === 'dq') state.disc.q = e.target.value; });
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'dq') state.disc.q = e.target.value;
+    if (e.target.id === 'rq') state.radio.q = e.target.value;
+  });
   document.addEventListener('keydown', (e) => {
     if (e.target.id === 'dq' && e.key === 'Enter') { e.preventDefault(); doDiscover(); }
+    if (e.target.id === 'rq' && e.key === 'Enter') { e.preventDefault(); doRadio(); }
     if (e.target.id === 'jamKey' && e.key === 'Enter') { e.preventDefault(); saveJamKey(); }
   });
 
@@ -1370,16 +2647,24 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
   });
 
   /* ---------- keyboard ---------- */
+  // Focus rings show for keyboard users only. Older Android WebViews cannot tell the difference by themselves.
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab' || (e.key && e.key.indexOf('Arrow') === 0)) document.body.classList.add('kbd'); }, true);
+  ['mousedown', 'touchstart', 'pointerdown'].forEach((n) => document.addEventListener(n, () => document.body.classList.remove('kbd'), { capture: true, passive: true }));
+
   document.addEventListener('keydown', (e) => {
     if (!els.modal.hidden) return;
-    if (e.key === 'Escape') { closeMenu(); return; }
+    if (e.key === 'Escape') { if (!els.menu.hidden) closeMenu(); else if (npOpen) closeNowPlaying(); return; }
+    // Enter or Space on a focused song, card or queue row does what a click does.
+    const hit = e.target.closest ? e.target.closest('[data-key],[data-item],[data-pl],[data-q]') : null;
+    if (hit && hit === e.target && (e.key === 'Enter' || e.code === 'Space')) { e.preventDefault(); hit.click(); return; }
     const tag = (e.target.tagName || '').toLowerCase();
     if (['input', 'textarea', 'select', 'button'].includes(tag) || e.target.isContentEditable) return;
+    if (e.key === '/' && !npOpen) { e.preventDefault(); els.search.focus(); return; }
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-    else if (e.key === 'ArrowRight' && state.current) {
+    else if (e.key === 'ArrowRight' && state.current && !isLive()) {
       const d = audio.duration;
       audio.currentTime = isFinite(d) ? Math.min(d, audio.currentTime + 5) : audio.currentTime + 5;
-    } else if (e.key === 'ArrowLeft' && state.current) {
+    } else if (e.key === 'ArrowLeft' && state.current && !isLive()) {
       audio.currentTime = Math.max(0, audio.currentTime - 5);
     }
   });
@@ -1389,9 +2674,24 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
   /* ---------- start ---------- */
   // The Android app calls this when it goes to the background, so audio stops with the screen.
   window.tuneboxPause = () => audio.pause();
+  // The Android app calls this when Back is pressed. It returns true when the page used the press.
+  window.tuneboxBack = () => {
+    if (!els.modal.hidden) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); return true; }
+    if (!els.menu.hidden) { closeMenu(); return true; }
+    if (npOpen) { closeNowPlaying(); return true; }
+    const before = navStack.pop();
+    if (before) { navigate(before.view, before.plId, true); return true; }
+    if (state.view !== 'home') { navigate('home', null, true); return true; }
+    return false;
+  };
   load();
-  els.vol.value = audio.volume;
-  setVolUI();
+  applyLook();
+  const lightQuery = window.matchMedia('(prefers-color-scheme: light)');
+  const onSystemTheme = () => { if (getTheme() === 'auto') applyLook(); };
+  if (lightQuery.addEventListener) lightQuery.addEventListener('change', onSystemTheme); else if (lightQuery.addListener) lightQuery.addListener(onSystemTheme);
+  document.querySelectorAll('[data-icon]').forEach((el) => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)));
+  $('#mark').innerHTML = LOGO;
+  syncVol();
   // Phones do not offer folder picking inside the Android app.
   if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('.desk').forEach((el) => { el.hidden = true; });
   renderAll();

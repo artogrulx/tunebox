@@ -12,6 +12,8 @@ Thanks for helping. Small, focused changes are easiest to review.
 
 The player is one file, [`web/index.html`](web/index.html). There is no build step. Open it in a browser, or serve the folder with any static file server.
 
+After you change `web/index.html`, run `python3 tools/site.py` and commit the updated `web/version.json`. The launcher uses it to tell whether a new version is out, and the **Android build** check fails when it is out of date. See [docs/LAUNCHER.md](docs/LAUNCHER.md).
+
 The Android app is a WebView wrapper in [`android/`](android/). To build it:
 
 ```bash
@@ -24,10 +26,23 @@ You need JDK 17 and the Android SDK (platform 35, build-tools 35.0.0). Set `sdk.
 ## Guidelines
 
 - Keep the player working without a build step. Prefer plain HTML, CSS, and JavaScript.
-- Test the web player in a desktop browser and at phone width (under 760 px).
+- Test the web player in a desktop browser and at phone width (under 760 px), in the dark and the light theme.
+- The Android app shows the page in the phone's own WebView, which can be old (the test phone runs Chrome 85). Avoid newer CSS and JavaScript unless you add a fallback. Things that need one include `inset`, `aspect-ratio`, `:focus-visible`, `:is()`, `dvh`, `Array.prototype.at` and `replaceAll`.
+- No fonts or images from the network: the page uses the system font and draws its icons and covers itself, so it works offline and tells no one that you opened it.
+- The page has two inline scripts: a tiny one in `<head>` that sets the theme before the first paint, and the player. The **Android build** check parses both.
 - Do not add libraries that send listening data to third parties.
 - Do not commit API keys, signing keys, or keystores. The `.gitignore` covers the usual files; check `git status` before you commit.
-- Music that is not openly licensed must not be added, linked to, or downloaded by Tunebox. Pull requests that do this will be closed.
+- Music that is not openly licensed must not be added, linked to, or downloaded by Tunebox. Pull requests that do this will be closed. Live radio is the one exception: streams play straight from the station and are never recorded or changed.
+
+## Adding a music source
+
+A source must work without a sign-up or a key, over https, from a browser (it must send CORS headers). Before opening a pull request:
+
+- Show the creator and the license of every song, and link to the source page.
+- Skip anything whose license you cannot read from the source's own data.
+- Be gentle: reuse the cache and back-off in `getJSON`, and space out calls if the source asks for it.
+- Test it on a phone-sized screen, and on an old Android WebView if you can.
+- Add it to [docs/SOURCES.md](docs/SOURCES.md), with anything you could not confirm.
 
 ## Pull requests
 

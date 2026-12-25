@@ -20,3 +20,6 @@ android/keystore.properties
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Launcher output (made by tools/site.py)
+/dist/

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<meta name="tunebox-server" content="">
+<title>Tunebox</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0d12;color:#eef0f5;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;text-align:center;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:60vh;background:radial-gradient(60% 70% at 50% 0,rgba(255,176,46,.16),rgba(255,176,46,0) 70%);pointer-events:none}
+main{position:relative;width:min(420px,90vw);padding:24px 0}
+.logo{display:block;width:76px;height:76px;margin:0 auto 18px;filter:drop-shadow(0 10px 24px rgba(255,176,46,.28))}
+.logo .b{transform-box:fill-box;transform-origin:center;animation:eq 1.15s ease-in-out infinite}
+.logo .b2{animation-delay:-.35s}.logo .b3{animation-delay:-.7s}.logo .b4{animation-delay:-.15s}
+@keyframes eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.12)}}
+h1{margin:0 0 10px;font-size:40px;font-weight:800;letter-spacing:-.03em;color:#eef0f5}
+#msg{min-height:3em;margin:0 0 16px;color:#a3aabb}
+#track{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+#bar{height:100%;width:0;border-radius:4px;background:#ffb02e;transition:width .2s}
+button{margin:20px 6px 0;padding:12px 24px;border-radius:999px;border:0;background:#ffb02e;color:#1a1200;font:700 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+button:hover{background:#ffc255}
+button:focus{outline:2px solid #ffc255;outline-offset:3px}
+#saved{background:transparent;color:#eef0f5;border:1px solid rgba(255,255,255,.24)}
+#saved:hover{background:rgba(255,255,255,.08)}
+button[hidden]{display:none}
+small{display:block;margin-top:26px;color:#7e8699;font-size:13px}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}.logo .b{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#ffb02e"/><g stroke="#1a1200" stroke-width="2.4" stroke-linecap="round" fill="none"><path class="b b1" d="M9.5 13v6"/><path class="b b2" d="M13.2 9v14"/><path class="b b3" d="M16.9 12v8"/><path class="b b4" d="M20.6 10.5v11"/></g></svg>
+  <h1>Tunebox</h1>
+  <p id="msg" role="status">Checking for the latest version…</p>
+  <div id="track" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar"></div></div>
+  <button id="saved" type="button" hidden>Play the saved version now</button>
+  <button id="retry" type="button" hidden>Try again</button>
+  <small>This page gets the newest Tunebox from its server, then starts it. It keeps a copy for when you are offline.</small>
+  <noscript><p>Tunebox needs JavaScript. Turn it on and reload this page.</p></noscript>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const say = text => { $('msg').textContent = text; };
+  const progress = pct => {
+    $('bar').style.width = pct + '%';
+    $('track').setAttribute('aria-valuenow', String(Math.round(pct)));
+  };
+  const MAX_BYTES = 8 * 1024 * 1024; // the player is about 0.1 MB; refuse anything absurd
+  let started = false, busy = false, saved = null;
+
+  // Where the newest page comes from. A launcher stamped by tools/site.py carries the address in
+  // the meta tag above. One that sits on the same https site as the player (or on localhost while
+  // developing) uses its own folder. The address is never read from the page URL.
+  function serverAddress() {
+    const tag = document.querySelector('meta[name="tunebox-server"]');
+    let raw = ((tag && tag.getAttribute('content')) || '').trim();
+    if (!raw && (location.protocol === 'https:' || location.protocol === 'http:')) raw = new URL('.', location.href).href;
+    if (!raw) return { error: 'This copy of the launcher has no server address yet. See docs/LAUNCHER.md.' };
+    let u;
+    try { u = new URL(raw); } catch (e) { return { error: 'The server address in this launcher is not valid.' }; }
+    const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname === '[::1]';
+    if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) return { error: 'The launcher only loads Tunebox from an https address.' };
+    return { url: u.origin + u.pathname.replace(/\/+$/, '') };
+  }
+  const server = serverAddress();
+
+  // The saved copy lives in IndexedDB, under this page's own address.
+  const open = () => new Promise((ok, no) => {
+    const r = indexedDB.open('tunebox-launcher', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('page');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+  const usable = c => !!c && typeof c.html === 'string' && typeof c.sha === 'string' && typeof c.version === 'string';
+  async function load() {
+    let db;
+    try {
+      db = await open();
+      return await new Promise(ok => {
+        const r = db.transaction('page').objectStore('page').get('latest');
+        r.onsuccess = () => ok(usable(r.result) ? r.result : null);
+        r.onerror = () => ok(null);
+      });
+    } catch (e) { return null; } finally { if (db) db.close(); }
+  }
+  async function keep(copy) {
+    let db;
+    try {
+      db = await open();
+      await new Promise(ok => {
+        const t = db.transaction('page', 'readwrite');
+        t.objectStore('page').put(copy, 'latest');
+        t.oncomplete = ok; t.onerror = ok; t.onabort = ok;
+      });
+    } catch (e) { /* a private window or a full disk: the player still starts */ } finally { if (db) db.close(); }
+  }
+
+  async function get(path, ms) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), ms);
+    try {
+      const r = await fetch(server.url + path + '?t=' + Date.now(), {
+        cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: stop.signal
+      });
+      if (!r.ok) throw new Error('The server answered ' + r.status);
+      return { r, stop, done: () => clearTimeout(timer) };
+    } catch (e) { clearTimeout(timer); throw e; }
+  }
+  const mismatch = text => Object.assign(new Error(text), { mismatch: true });
+
+  async function manifest(ms) {
+    const c = await get('/version.json', ms);
+    let info = null;
+    try { info = await c.r.json(); }
+    catch (e) { if (e && e.name === 'AbortError') throw e; /* not JSON: judged below */ }
+    finally { c.done(); }
+    if (!info || typeof info.version !== 'string' || info.version.length > 32 ||
+        typeof info.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(info.sha256) ||
+        !Number.isInteger(info.size) || info.size < 1 || info.size > MAX_BYTES) {
+      throw new Error('The version file on the server is not valid');
+    }
+    return info;
+  }
+
+  async function sha256(bytes) {
+    if (!(window.crypto && crypto.subtle)) return null;
+    const d = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    let out = '';
+    for (let i = 0; i < d.length; i++) out += (d[i] < 16 ? '0' : '') + d[i].toString(16);
+    return out;
+  }
+
+  async function fetchPage(info) {
+    const c = await get('/', 60000);
+    try {
+      const reader = c.r.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const step = await reader.read();
+        if (step.done) break;
+        parts.push(step.value); got += step.value.length;
+        if (got > info.size) { c.stop.abort(); break; }
+        progress(got / info.size * 100);
+      }
+      if (got !== info.size) throw mismatch('The page is not the size its version file says');
+      const bytes = new Uint8Array(got);
+      let at = 0;
+      for (const p of parts) { bytes.set(p, at); at += p.length; }
+      const digest = await sha256(bytes);
+      if (digest && digest !== info.sha256) throw mismatch('The page does not match its version file');
+      return bytes;
+    } finally { c.done(); }
+  }
+
+  // The player takes over this page, so its saved songs and settings stay under one address.
+  function run(copy) {
+    if (started) return;
+    started = true;
+    document.open();
+    document.write(copy.html);
+    document.close();
+  }
+
+  function reason(e) {
+    if (e && e.name === 'AbortError') return 'the server did not answer in time.';
+    if (e && e.offline) return 'you are offline.';
+    if (e && e.mismatch) return e.message.toLowerCase() + '. Try again in a minute.';
+    if (e instanceof TypeError) return 'the server could not be reached. Check the internet connection. If it is fine, the server may not allow this page to read it (see docs/LAUNCHER.md).';
+    const text = (e && e.message) || 'Something went wrong';
+    return text.charAt(0).toLowerCase() + text.slice(1) + '.';
+  }
+
+  async function update() {
+    if (busy) return;
+    busy = true;
+    $('retry').hidden = true;
+    progress(0);
+    try {
+      if (navigator.onLine === false) throw Object.assign(new Error('offline'), { offline: true });
+      say('Checking for the latest version…');
+      let info = await manifest(saved ? 8000 : 30000);
+      if (started) return;
+      if (saved && saved.sha === info.sha256) {
+        say('You have the latest version ' + info.version + '. Starting…');
+        progress(100);
+        run(saved);
+        return;
+      }
+      say('Downloading version ' + info.version + '…');
+      let bytes;
+      try {
+        bytes = await fetchPage(info);
+      } catch (e) {
+        if (!e.mismatch) throw e;
+        // Right after an update the two files can come from different caches. Ask once more.
+        info = await manifest(15000);
+        say('Downloading version ' + info.version + '…');
+        progress(0);
+        bytes = await fetchPage(info);
+      }
+      const copy = { sha: info.sha256, version: info.version, html: new TextDecoder().decode(bytes) };
+      await keep(copy);
+      if (started) return;
+      say('Starting version ' + info.version + '…');
+      run(copy);
+    } catch (e) {
+      if (started) return;
+      if (saved) {
+        const why = e && e.offline ? 'You are offline.'
+          : e && e.mismatch ? 'The new version did not download correctly.'
+          : 'Could not check for updates.';
+        say(why + ' Starting your saved version ' + saved.version + '…');
+        setTimeout(() => run(saved), 1500);
+      } else {
+        say('Could not get Tunebox: ' + reason(e));
+        $('retry').hidden = false;
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  $('saved').onclick = () => { if (saved) run(saved); };
+  $('retry').onclick = update;
+  Promise.race([load(), new Promise(ok => setTimeout(() => ok(null), 3000))]).then(copy => {
+    saved = copy;
+    if (copy) {
+      $('saved').hidden = false;
+      $('saved').textContent = 'Play saved version ' + copy.version + ' now';
+    }
+    if (server.error) { say(server.error); return; }
+    update();
+  });
+})();
+</script>
+</body>
+</html>
