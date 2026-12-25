@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="tunebox_background">#FF121212</color>
-    <color name="ic_launcher_background">#FF121212</color>
+    <!-- Dark ink behind the page, and the window and system bars. -->
+    <color name="tunebox_background">#FF0B0D12</color>
+    <!-- The launcher icon is amber with ink bars, like the mark inside the app. -->
+    <color name="ic_launcher_background">#FFFFB02E</color>
 </resources>

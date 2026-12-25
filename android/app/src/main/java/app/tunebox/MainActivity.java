@@ -14,6 +14,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.webkit.WebViewAssetLoader;
@@ -65,7 +66,7 @@ public class MainActivity extends ComponentActivity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBuiltInZoomControls(false);
-        web.setBackgroundColor(0xFF121212);
+        web.setBackgroundColor(0xFF0B0D12);           // the page's dark ink, so there is no flash before it paints
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -99,6 +100,25 @@ public class MainActivity extends ComponentActivity {
                     callback.onReceiveValue(null);
                     return false;
                 }
+            }
+        });
+
+        // Back first goes to the page, which closes a dialog, the full player, or goes to the previous screen.
+        // Only when the page has nothing left to close does Back leave the app.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (web == null) {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    return;
+                }
+                web.evaluateJavascript("(window.tuneboxBack && window.tuneboxBack()) === true", used -> {
+                    if (!"true".equals(used)) {
+                        setEnabled(false);
+                        getOnBackPressedDispatcher().onBackPressed();
+                    }
+                });
             }
         });
 

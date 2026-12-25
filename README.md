@@ -4,12 +4,14 @@
 [![Latest release](https://img.shields.io/github/v/release/artogrulx/tunebox)](https://github.com/artogrulx/tunebox/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Tunebox is a music player for your own songs and for openly licensed music. It runs as a web page and as an Android app.
+Tunebox is a music player for your own songs, for free music, and for live radio. It runs as a web page and as an Android app. You do not need an account anywhere to use it.
 
 - **Your files:** add songs from your device. They play as they are, with no re-encoding.
-- **Free music:** search the [Internet Archive](https://archive.org) and [Jamendo](https://www.jamendo.com) for Creative Commons and public-domain songs. Each song shows its artist and license.
+- **Free music, no sign-up:** browse by genre or search the [Internet Archive](https://archive.org), [Audius](https://audius.co), [Wikimedia Commons](https://commons.wikimedia.org) and the [Library of Congress](https://www.loc.gov/collections/national-jukebox/) National Jukebox. Each song shows its artist and license. Albums open as a list of songs.
+- **Radio:** live stations from the [Radio Browser](https://www.radio-browser.info) directory.
 - **Library:** playlists, search, shuffle, repeat, and a play-next queue. Saved online songs stay in your library.
-- **No content filter:** Tunebox does not hide or censor songs, titles, or lyrics.
+- **A look that fits:** dark or light, five accent colors, a full-screen player with your queue, and a layout made for phones as well as for a big screen.
+- **No content filter:** Tunebox does not hide or censor songs, titles, or lyrics. You can hide a song, album or station yourself.
 - **Private:** your files are not uploaded anywhere. Your library lives in the browser or app on your device.
 
 ## Install
@@ -26,19 +28,33 @@ Android 8.0 or newer is required.
 
 Open [`web/index.html`](web/index.html) in Chrome, Edge, or Firefox. No server is needed.
 
+To always start the newest version from a server you host, use the launcher: a small page that fetches the latest player, checks it, keeps a copy for offline use and starts it. See [docs/LAUNCHER.md](docs/LAUNCHER.md).
+
 ## Using Tunebox
 
 - **Add music:** tap **+ Add music** and pick songs. On a computer you can also pick a whole folder.
+- **Full player:** tap the player bar (or the arrow at its right end) to open the big cover and the **Up next** queue. Tap a song in the queue to jump to it. On Android, Back closes it.
+- **Look:** **Settings** has Dark, Light and Match device, and five accent colors.
+- **Keyboard:** `/` jumps to search, Enter or Space plays the focused song, and Escape closes a menu or the full player.
 - **Browser reloads:** browsers do not keep audio files between visits. After a reload, add your local files again. Songs you saved from Discover keep working.
-- **Discover:** search for free music. Press the dots on a song to save it to your library.
-- **Jamendo:** Jamendo needs a free client ID. Create one at [developer.jamendo.com](https://developer.jamendo.com), then paste it in **Settings**. It is stored only on your device.
+- **Discover:** pick a genre, or type a song, artist or album. Choose one source or all of them. Press the dots on a song to save it to your library, see its credits, or hide it. An album (Internet Archive) opens as a list, with **Play**, **Shuffle** and **Save all**.
+- **Radio:** pick a genre or search a station name. Stations are live, so there is no seeking or skipping ahead. Starting a station tells the Radio Browser directory about one play, as it asks apps to do.
+- **Credits:** **Credits and license** in the song menu shows the source, the creator and the license, with a credit line you can copy.
+- **Non-commercial songs:** many Creative Commons songs forbid commercial use. Tunebox has no ads and sells nothing, so it includes them. **Settings** has a switch to hide them.
+- **Jamendo (optional):** Jamendo needs a free client ID. Create one at [developer.jamendo.com](https://developer.jamendo.com), then paste it in **Settings**. It is stored only on your device.
 - **Stream quality:** **Best** plays lossless FLAC from the Internet Archive when it exists. **Smaller** plays 128 kbps MP3 to save mobile data.
 
 ## Licenses and credit
 
 Songs from Discover are licensed by their creators under the terms shown on each song. Keep the license and credit the artist when you share a song. Some licenses (for example CC BY-NC) do not allow commercial use. Tunebox is free and does not sell music.
 
-Tunebox only finds songs that the Internet Archive and Jamendo list as openly licensed. If you think a song is listed incorrectly, tell the source site.
+Tunebox lists Internet Archive songs only when their license link is Creative Commons or public domain. The Archive shows the license the uploader declared and does not check it. Library of Congress recordings are from 1922 or earlier. Live radio is tolerated rather than licensed: streams play straight from the station, and stations from operators that do not allow third-party players are left out. If you think a song is listed incorrectly, tell the source site.
+
+Where each source comes from, what it filters, and which services were left out and why, is in [docs/SOURCES.md](docs/SOURCES.md).
+
+## Privacy
+
+Tunebox has no server and no analytics. Your device asks each source directly, so a source sees your IP address, as any website would. Tunebox adds no account, app name or tracking to those requests (your browser still sends its usual headers). The only identifier is the optional Jamendo client ID, if you add one. Your library and settings stay on your device. The optional launcher asks only the server you point it at, with no cookies and no referrer.
 
 ## Build from source
 
@@ -56,8 +72,11 @@ Release builds are signed with a key you provide through environment variables (
 ## Project layout
 
 ```
-web/              the player (one HTML file, no build step)
+web/              the player (one HTML file, no build step), the launcher and its version file
 android/          Android app (Java WebView wrapper)
+tools/            site.py: the launcher's version file, a deploy check, and the launcher maker
+render.yaml       Render Blueprint that publishes web/ as a static site for the launcher
+docs/             notes on the music sources and on the launcher
 .github/          issue forms, pull request template, CI workflow
 ```
 

@@ -1,0 +1,13 @@
+# Render Blueprint: publishes the web/ folder as a static site, so the launcher has a place to fetch the
+# newest player from. Every push to the linked branch deploys. Steps: docs/LAUNCHER.md
+services:
+  - type: web
+    runtime: static
+    name: tunebox
+    buildCommand: echo "Nothing to build"
+    staticPublishPath: ./web
+    headers:
+      # Lets a launcher opened from a file or another site read the player and version.json.
+      - path: /*
+        name: Access-Control-Allow-Origin
+        value: "*"

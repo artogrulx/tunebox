@@ -23,16 +23,32 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
-      - name: Check that the player script parses
+      - name: Check that the player scripts parse
         run: |
           python3 - <<'PY'
           import pathlib, re, subprocess, tempfile
           html = pathlib.Path('web/index.html').read_text(encoding='utf-8')
+          # The page has two inline scripts: a tiny one in <head> that sets the theme before first paint, and the player.
+          scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
+          assert len(scripts) == 2, f'expected 2 inline scripts, found {len(scripts)}'
+          for script in scripts:
+              with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
+                  f.write(script)
+              subprocess.run(['node', '--check', f.name], check=True)
+          print('player scripts parse')
+          PY
+
+      - name: Check the launcher files
+        run: |
+          python3 tools/site.py --check
+          python3 - <<'PY'
+          import pathlib, re, subprocess, tempfile
+          html = pathlib.Path('web/launcher.html').read_text(encoding='utf-8')
           script = re.search(r'<script>(.*)</script>', html, re.S).group(1)
           with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
               f.write(script)
           subprocess.run(['node', '--check', f.name], check=True)
-          print('player script parses')
+          print('launcher script parses')
           PY
 
   build:
