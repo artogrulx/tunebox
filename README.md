@@ -32,11 +32,12 @@ To always start the newest version from a server you host, use the launcher: a s
 
 ## Using Tunebox
 
-- **Add music:** tap **+ Add music** and pick songs. On a computer you can also pick a whole folder.
+- **Add music:** tap **+ Add music** (on a phone, the round **+** button) and pick songs. On a computer you can also pick a whole folder.
+- **Quick actions:** the round **+** button above the player bar opens a small pop-up: add songs or a folder, start a playlist, browse free music or listen to radio.
 - **Full player:** tap the player bar (or the arrow at its right end) to open the big cover and the **Up next** queue. Tap a song in the queue to jump to it. On Android, Back closes it.
 - **Look:** **Settings** has Dark, Light and Match device, and five accent colors.
 - **Keyboard:** `/` jumps to search, Enter or Space plays the focused song, and Escape closes a menu or the full player.
-- **Browser reloads:** browsers do not keep audio files between visits. After a reload, add your local files again. Songs you saved from Discover keep working.
+- **Your songs stay:** songs you add are copied into this browser's own storage on your device, so they are still there next time and play at once, with their covers. **Settings** has a **Keep my songs** switch, shows the space used, and has **Free up space**. If the browser clears its storage when the device runs low, Tunebox says so and asks you to add those songs again. Songs you saved from Discover always stay.
 - **Discover:** pick a genre, or type a song, artist or album. Choose one source or all of them. Press the dots on a song to save it to your library, see its credits, or hide it. An album (Internet Archive) opens as a list, with **Play**, **Shuffle** and **Save all**.
 - **Radio:** pick a genre or search a station name. Stations are live, so there is no seeking or skipping ahead. Starting a station tells the Radio Browser directory about one play, as it asks apps to do.
 - **Credits:** **Credits and license** in the song menu shows the source, the creator and the license, with a credit line you can copy.
@@ -54,7 +55,7 @@ Where each source comes from, what it filters, and which services were left out 
 
 ## Privacy
 
-Tunebox has no server and no analytics. Your device asks each source directly, so a source sees your IP address, as any website would. Tunebox adds no account, app name or tracking to those requests (your browser still sends its usual headers). The only identifier is the optional Jamendo client ID, if you add one. Your library and settings stay on your device. The optional launcher asks only the server you point it at, with no cookies and no referrer.
+Tunebox has no server and no analytics. Your device asks each source directly, so a source sees your IP address, as any website would. Tunebox adds no account, app name or tracking to those requests (your browser still sends its usual headers). The only identifier is the optional Jamendo client ID, if you add one. Your library, your settings and the songs you add stay on your device, in the browser's own storage. Nothing is uploaded. The optional launcher asks only the server you point it at, with no cookies and no referrer.
 
 ## Build from source
 

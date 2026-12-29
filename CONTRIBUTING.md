@@ -30,6 +30,7 @@ You need JDK 17 and the Android SDK (platform 35, build-tools 35.0.0). Set `sdk.
 - The Android app shows the page in the phone's own WebView, which can be old (the test phone runs Chrome 85). Avoid newer CSS and JavaScript unless you add a fallback. Things that need one include `inset`, `aspect-ratio`, `:focus-visible`, `:is()`, `dvh`, `Array.prototype.at` and `replaceAll`.
 - No fonts or images from the network: the page uses the system font and draws its icons and covers itself, so it works offline and tells no one that you opened it.
 - The page has two inline scripts: a tiny one in `<head>` that sets the theme before the first paint, and the player. The **Android build** check parses both.
+- The library list is in `localStorage` (`tunebox.v1`; a song whose file is stored has `kept: true`). The song files and covers are in IndexedDB (`tunebox-songs`, stores `files` and `covers`, keyed by the song's key). The page saves the library when it is hidden or closed, so to seed test data open another page on the same origin (for example `version.json`) and write `tunebox.v1` there, not from the player itself.
 - Do not add libraries that send listening data to third parties.
 - Do not commit API keys, signing keys, or keystores. The `.gitignore` covers the usual files; check `git status` before you commit.
 - Music that is not openly licensed must not be added, linked to, or downloaded by Tunebox. Pull requests that do this will be closed. Live radio is the one exception: streams play straight from the station and are never recorded or changed.

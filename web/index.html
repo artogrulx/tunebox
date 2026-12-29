@@ -84,7 +84,7 @@ button:focus,[tabindex]:focus,a:focus{outline:none}
 .fine-side{color:var(--faint);font-size:12px;padding:6px 12px}
 
 /* main */
-main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:0 32px 40px;background:radial-gradient(900px 340px at 14% -70px,rgba(var(--acc-rgb),.12),transparent 72%)}
+main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:0 32px 96px;background:radial-gradient(900px 340px at 14% -70px,rgba(var(--acc-rgb),.12),transparent 72%)}
 #content.enter{animation:rise .32s cubic-bezier(.2,.8,.2,1) both}
 .topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:14px 32px;margin:0 -32px;background:transparent;transition:background .2s,box-shadow .2s}
 .topbar.stuck{background:var(--bg);box-shadow:0 1px 0 var(--line)}
@@ -286,6 +286,7 @@ main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:0 32px 40px;ba
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s}
 .switch[aria-checked="true"]{background:var(--acc)}
 .switch[aria-checked="true"]::after{transform:translateX(21px)}
+.setting .keep-note{margin-top:14px}
 .srcs{display:flex;flex-direction:column;gap:14px;margin-top:16px}
 .srcs li{display:flex;gap:12px;align-items:flex-start}
 .srcs .dot{margin-top:6px}
@@ -355,6 +356,21 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .q-row.cur{background:rgba(var(--acc-rgb),.12)}
 .q-row.cur .t1{color:var(--acc-text)}
 
+/* quick-actions button: a round + above the player bar. It tucks away while the page scrolls. */
+.fab{position:fixed;z-index:30;right:32px;bottom:112px;width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(var(--acc-rgb),.34),0 2px 8px rgba(0,0,0,.4);transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .2s,box-shadow .2s}
+.fab .i{width:26px;height:26px;stroke-width:2.3;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.fab:active{transform:scale(.94)}
+.fab.open .i{transform:rotate(45deg)}
+.fab.away{opacity:0;transform:translateY(18px) scale(.9);pointer-events:none}
+.menu.quick{min-width:288px}
+@media (min-width:761px){.menu.quick{max-height:calc(100vh - 16px);overflow-y:auto}}
+.menu.quick .mi{padding:11px 12px;gap:14px}
+.menu.quick .mi .i{width:20px;height:20px;color:var(--acc-text)}
+.mi .mt{display:flex;flex-direction:column;min-width:0}
+.mi .mt b{font-weight:650}
+.mi .mt small{margin-top:1px;color:var(--faint);font-size:12.5px}
+.qh{width:46px;height:46px;flex-shrink:0;border-radius:12px;background:rgba(var(--acc-rgb),.18);color:var(--acc-text);display:flex;align-items:center;justify-content:center}
+
 /* menus, dialogs, feedback */
 .scrim{position:fixed;left:0;top:0;right:0;bottom:0;z-index:55;background:rgba(3,5,10,.5);animation:fade .18s ease-out}
 .menu{position:fixed;z-index:60;min-width:236px;max-width:min(320px,92vw);display:flex;flex-direction:column;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.5);animation:pop .14s ease-out}
@@ -395,6 +411,8 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
 
 /* mouse and trackpad only */
 @media (hover:hover){
+  .fab:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(var(--acc-rgb),.42),0 2px 8px rgba(0,0,0,.4)}
+  .fab.away:hover{transform:translateY(18px) scale(.9)}
   .card:hover .cv-play{opacity:1;transform:none}
   .gtile:hover{filter:brightness(1.1);transform:translateY(-2px)}
   .row:hover .idx .n,.row.cur:hover .eqb{display:none}
@@ -410,7 +428,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
 /* tablets and narrow windows */
 @media (max-width:1023px){
   .side{width:208px}
-  main{padding:0 24px 36px}
+  main{padding:0 24px 96px}
   .topbar{padding:12px 24px;margin:0 -24px}
   .hero::before{left:-24px;right:-24px}
   .thead,.row{grid-template-columns:44px minmax(0,1fr) 112px 80px}
@@ -424,12 +442,13 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
 /* phones */
 @media (max-width:760px){
   .side,.desk,.thead,.hide-sm{display:none}
-  main{padding:0 16px 28px}
+  main{padding:0 16px 96px}
   .topbar{margin:0 -16px;padding:10px 16px;gap:8px}
   .mark{display:block}
   .searchbox{max-width:none;height:42px}
   .topbar .btn{width:42px;padding:0}
   .topbar .btn .lbl{display:none}
+  .topbar .btn.primary{display:none}
   .h-page{margin-top:14px}
   .sec-head{margin:30px 0 12px}
   .qa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -468,7 +487,9 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   .bottomnav .bi{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
   .bottomnav .on{color:var(--text)}
   .bottomnav .on .bi{background:rgba(var(--acc-rgb),.18);color:var(--acc-text)}
-  .toast{bottom:calc(158px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(222px + env(safe-area-inset-bottom,0px))}
+  .fab{right:16px}
+  body.typing .fab{opacity:0;pointer-events:none;transform:translateY(18px) scale(.9)}
   .nps-body{padding:6px 20px calc(24px + env(safe-area-inset-bottom,0px))}
   .nps-cover{width:min(100%,360px,40vh)}
   .scrim{z-index:55}
@@ -476,6 +497,8 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   .mh{display:flex;align-items:center;gap:14px;padding:10px 12px 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
   .mh .ti-txt .t2{margin-top:2px}
   .mi{padding:14px 12px;font-size:16px}
+  .menu.quick .mi{padding:12px}
+  .mi .mt small{font-size:13px}
   .modal{align-items:flex-end;padding:0}
   .sheet{width:100%;max-height:88vh;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;border-bottom:0;animation:sheet .26s cubic-bezier(.2,.8,.2,1)}
   .chips.scroll{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
@@ -483,6 +506,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
 }
 @media (max-height:520px) and (orientation:landscape){
   .nps-cover{width:min(100%,200px)}
+  .fab{width:48px;height:48px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
@@ -506,6 +530,8 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     <div id="content"></div>
   </main>
 </div>
+
+<button class="fab" id="fab" type="button" aria-label="Quick actions" aria-haspopup="menu" aria-expanded="false" title="Add or manage music"><span class="ico" data-icon="plus"></span></button>
 
 <footer class="dock" id="dock">
   <div class="np-wrap">
@@ -1168,7 +1194,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     npArt: $('#npArt'), npTitle: $('#npTitle'), npArtist: $('#npArtist'), npHeart: $('#npHeart'),
     nps: $('#nps'), npFrom: $('#npFrom'), npCover: $('#npCover'), npT1: $('#npT1'), npT2: $('#npT2'), npHeart2: $('#npHeart2'),
     npMore: $('#npMore'), npBadges: $('#npBadges'), npQueue: $('#npQueue'), npBody: $('#npBody'),
-    toast: $('#toast'), menu: $('#menu'), scrim: $('#scrim'), modal: $('#modal'), drop: $('#drop')
+    fab: $('#fab'), dock: $('#dock'), toast: $('#toast'), menu: $('#menu'), scrim: $('#scrim'), modal: $('#modal'), drop: $('#drop')
   };
 
   // Songs in the library: local files and remote songs the user saved. Search results are not saved (saved === false).
@@ -1211,6 +1237,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
       tracks: state.tracks.filter((t) => t.type !== 'remote' || t.saved).map((t) => {
         const o = { key: t.key, type: t.type || 'local', name: t.name, title: t.title, artist: t.artist, album: t.album, duration: t.duration, format: t.format, added: t.added };
         if (t.type === 'remote') Object.assign(o, { source: t.source, srcId: t.srcId, file: t.file, license: t.license, licenseUrl: t.licenseUrl, nc: t.nc, note: t.note, year: t.year, live: t.live, infoUrl: t.infoUrl, url: t.url, cover: t.cover });
+        if (t.type !== 'remote' && t.kept) o.kept = true;   // a copy of the file is in browser storage
         return o;
       }),
       playlists: state.playlists,
@@ -1224,11 +1251,12 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     try {
       const d = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (d) {
-        // Local files cannot survive a reload, so they start unlinked. Saved online songs keep their stream.
+        // A local song is playable after a reload only if Tunebox kept a copy of its file (checkKept confirms that once the page is up).
+        // Saved online songs keep their stream.
         state.tracks = (d.tracks || []).map((t) => {
           // Songs saved by version 1.0.0 have no non-commercial flag, so work it out from their license link.
           if (t.type === 'remote') return { ...t, saved: true, linked: true, bad: false, retried: false, nc: t.nc !== undefined ? !!t.nc : licInfo(t.licenseUrl).nc };
-          return { ...t, type: 'local', linked: false, bad: false, url: null, cover: null };
+          return { ...t, type: 'local', kept: !!t.kept, linked: !!t.kept, bad: false, url: null, cover: null };
         });
         state.playlists = Array.isArray(d.playlists) ? d.playlists : [];
         state.shuffle = !!d.shuffle;
@@ -1237,6 +1265,179 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
       }
     } catch (e) { /* corrupt saved data: start fresh */ }
     state.tracks.forEach((t) => byKey.set(t.key, t));
+  }
+
+  /* ---------- keeping songs between visits ---------- */
+  // A cookie holds about 4 KB and a song is millions of bytes, so the files go into IndexedDB, the browser's own file storage.
+  // It survives closing the page and holds gigabytes. A song is stored under its key (store "files"), and its cover next to it (store "covers").
+  const KEEP_KEY = 'tunebox.keep';
+  const keepOn = () => localStorage.getItem(KEEP_KEY) !== 'off';
+  let dbPromise = null;
+  function openDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve) => {
+      let req;
+      try { req = window.indexedDB.open('tunebox-songs', 1); } catch (e) { resolve(null); return; }
+      req.onupgradeneeded = () => { const db = req.result; db.createObjectStore('files'); db.createObjectStore('covers'); };
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => { db.close(); dbPromise = null; };
+        resolve(db);
+      };
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    }).then((db) => { if (!db) dbPromise = null; return db; });
+    return dbPromise;
+  }
+
+  // One storage transaction. run(t) makes the requests and may return the last one. The result comes back once the transaction is done.
+  function dbTx(stores, mode, run) {
+    return openDb().then((db) => {
+      if (!db) throw new Error('Storage is not available in this browser');
+      return new Promise((resolve, reject) => {
+        let t, out;
+        try {
+          t = db.transaction(stores, mode);
+          out = run(t);
+        } catch (e) {
+          reject(e);
+          try { if (t) t.abort(); } catch (e2) { /* it had already finished */ }
+          return;
+        }
+        t.oncomplete = () => resolve(out && out.result !== undefined ? out.result : undefined);
+        t.onabort = () => reject(t.error || new Error('Storage failed'));
+      });
+    });
+  }
+
+  const keepFile = (key, file, cover) => dbTx(['files', 'covers'], 'readwrite', (t) => {
+    const req = t.objectStore('files').put(file, key);
+    if (cover) t.objectStore('covers').put(cover, key); else t.objectStore('covers').delete(key);
+    return req;
+  });
+  const readKept = (key) => dbTx('files', 'readonly', (t) => t.objectStore('files').get(key));
+  const listKept = () => dbTx('files', 'readonly', (t) => t.objectStore('files').getAllKeys());
+  const readCovers = () => dbTx('covers', 'readonly', (t) => {
+    const out = new Map();
+    const req = t.objectStore('covers').openCursor();
+    req.onsuccess = () => { const c = req.result; if (c) { out.set(c.key, c.value); c.continue(); } };
+    return { result: out };
+  });
+  const dropKept = (key) => dbTx(['files', 'covers'], 'readwrite', (t) => { t.objectStore('files').delete(key); t.objectStore('covers').delete(key); })
+    .catch(() => { /* nothing was stored */ });
+  const dropAllKept = () => dbTx(['files', 'covers'], 'readwrite', (t) => { t.objectStore('files').clear(); t.objectStore('covers').clear(); });
+
+  const keptTracks = () => state.tracks.filter((t) => t.type !== 'remote' && t.kept);
+  // The size is the last part of a local song's key ("name|size").
+  const keptBytes = () => keptTracks().reduce((n, t) => n + (parseInt(String(t.key).split('|').pop(), 10) || 0), 0);
+  const fmtSize = (n) => (n >= 1073741824 ? `${(n / 1073741824).toFixed(1)} GB` : n >= 1048576 ? `${Math.round(n / 1048576)} MB` : `${Math.max(0, Math.round(n / 1024))} KB`);
+
+  // How much more the browser will take. Some of its allowance stays free (200 MB, or a tenth of the quota if that is smaller).
+  async function keepRoom() {
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const e = await navigator.storage.estimate();
+        if (e && e.quota) return Math.max(0, e.quota - (e.usage || 0) - Math.min(200 * 1048576, e.quota * 0.1));
+      }
+    } catch (e) { /* no estimate: just try */ }
+    return Infinity;
+  }
+
+  // Stores songs one at a time and counts how it went. A song that is not stored keeps its file in memory (t.orig), so it can be stored later.
+  async function makeKeeper() {
+    let room = await keepRoom();
+    const tally = { kept: 0, full: 0, failed: 0 };
+    return {
+      tally,
+      async add(t, file, cover) {
+        if (file.size > room) { tally.full++; return false; }
+        try {
+          await keepFile(t.key, file, cover);
+          t.kept = true;
+          t.orig = null;
+          t.origCover = null;
+          room -= file.size;
+          tally.kept++;
+          return true;
+        } catch (e) {
+          if (e && e.name === 'QuotaExceededError') { tally.full++; room = 0; } else tally.failed++;
+          return false;
+        }
+      }
+    };
+  }
+
+  // One sentence about how storing went, or nothing when there is nothing to say.
+  function keepNote(k) {
+    const lost = k.full + k.failed;
+    if (k.kept && !lost) return 'Kept for next time.';
+    if (k.kept) return `${k.kept} kept for next time, ${lost} could not be kept${k.full ? ' (storage is full)' : ''}.`;
+    if (lost) return `Not kept: ${k.full ? 'storage is full' : 'storage is not available'}.`;
+    return '';
+  }
+
+  // A kept song is opened when it is played, not when the page starts.
+  async function openKept(t) {
+    const blob = await readKept(t.key);
+    if (!blob) { const e = new Error('missing'); e.missing = true; throw e; }
+    t.url = URL.createObjectURL(blob);
+  }
+
+  // After a reload: make sure the songs marked as kept are really there, and bring their covers back.
+  async function checkKept() {
+    const mine = keptTracks();
+    if (!mine.length) return;
+    try {
+      const have = new Set(await listKept());
+      const covers = await readCovers();
+      let lost = 0;
+      mine.forEach((t) => {
+        if (!have.has(t.key)) {
+          t.kept = false;
+          if (!t.url) t.linked = false;
+          lost++;
+        } else if (!t.cover && covers.has(t.key)) {
+          t.cover = URL.createObjectURL(covers.get(t.key));
+        }
+      });
+      if (lost) {
+        save();
+        toast(`${plural(lost, 'song')} could not be found in storage. Add ${lost === 1 ? 'it' : 'them'} again to play ${lost === 1 ? 'it' : 'them'}.`, 7000);
+      }
+    } catch (e) {
+      // Storage cannot be opened in this window (a private window, for example). The songs stay marked as kept for next time.
+      mine.forEach((t) => { if (!t.url) t.linked = false; });
+      toast('Your kept songs cannot be opened in this window.', 7000);
+    }
+    renderAll();
+  }
+
+  // The Settings switch. Turning it on also keeps the songs added during this visit.
+  async function setKeep(on) {
+    localStorage.setItem(KEEP_KEY, on ? 'on' : 'off');
+    renderMain();
+    if (!on) { toast('New songs will not be kept. Songs already kept stay until you free up space.', 5000); return; }
+    const waiting = state.tracks.filter((t) => t.type !== 'remote' && !t.kept && t.orig);
+    if (!waiting.length) { toast('Songs you add from now on will be kept.'); return; }
+    toast(`Keeping ${plural(waiting.length, 'song')}…`, 600000);
+    const keeper = await makeKeeper();
+    for (const t of waiting) await keeper.add(t, t.orig, t.origCover);
+    save();
+    renderMain();
+    toast(keepNote(keeper.tally) || 'Done.', 6000);
+  }
+
+  // Deletes the stored copies. The songs stay in the library and need their files added again.
+  async function freeSpace() {
+    const list = keptTracks();
+    if (!list.length) { toast('No songs are kept right now'); return; }
+    const yes = await modal({ title: 'Free up space?', text: `Tunebox will delete its copies of ${plural(list.length, 'song')} (${fmtSize(keptBytes())}). The songs stay in your library, but you will need to add their files again to play them. Your original files are not touched.`, ok: 'Free up space', danger: true });
+    if (yes !== true) return;
+    try { await dropAllKept(); } catch (e) { toast('Could not free the space. Try again.'); return; }
+    list.forEach((t) => { t.kept = false; if (!t.url) t.linked = false; });
+    save();
+    renderAll();
+    toast('Space freed');
   }
 
   /* ---------- reading ID3 tags (title, artist, album, cover) ---------- */
@@ -1305,11 +1506,39 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   }
 
   /* ---------- importing local files ---------- */
+  // Album art can be several megabytes. A copy of up to 512 pixels is plenty to show and to store.
+  function shrinkCover(cover) {
+    const raw = new Blob([cover.data], { type: cover.mime });
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(raw);
+      const img = new Image();
+      let done = false;
+      let timer = 0;
+      const finish = (b) => { if (done) return; done = true; clearTimeout(timer); URL.revokeObjectURL(url); resolve(b || raw); };
+      timer = setTimeout(() => finish(null), 5000);
+      img.onerror = () => finish(null);
+      img.onload = () => {
+        const w = img.naturalWidth, h = img.naturalHeight, big = Math.max(w, h);
+        if (!w || !h || big <= 512) { finish(null); return; }
+        try {
+          const k = 512 / big;
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w * k));
+          c.height = Math.max(1, Math.round(h * k));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob((b) => finish(b), cover.mime === 'image/png' ? 'image/png' : 'image/jpeg', 0.86);
+        } catch (e) { finish(null); }
+      };
+      img.src = url;
+    });
+  }
+
   async function link(t, file) {
     const tags = await readTags(file);
     const fb = fromFilename(file.name);
     if (t.url && t.key !== state.current) URL.revokeObjectURL(t.url);
     t.url = URL.createObjectURL(file);
+    t.orig = file;   // held until the file is stored, or for good when keeping is off
     t.linked = true;
     t.bad = false;
     t.title = tags.TIT2 || fb.title;
@@ -1317,8 +1546,10 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     t.album = tags.TALB || '';
     t.format = extOf(file.name);
     if (tags.cover) {
+      const small = await shrinkCover(tags.cover);
       if (t.cover && t.key !== state.current) URL.revokeObjectURL(t.cover);
-      t.cover = URL.createObjectURL(new Blob([tags.cover.data], { type: tags.cover.mime }));
+      t.cover = URL.createObjectURL(small);
+      t.origCover = small;
     }
   }
 
@@ -1339,24 +1570,32 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     const files = Array.from(list).filter(isAudio);
     if (!files.length) { toast('No audio files in that selection'); return; }
     let added = 0, relinked = 0;
-    toast(`Adding ${files.length} song${files.length === 1 ? '' : 's'}…`, 600000);
+    const keeper = keepOn() ? await makeKeeper() : null;
+    let done = 0;
     for (const file of files) {
+      toast(`Adding ${++done} of ${files.length}…`, 600000);
       const key = `${file.name}|${file.size}`;
       let t = byKey.get(key);
       if (t) relinked++;
       else {
-        t = { key, type: 'local', name: file.name, title: '', artist: '', album: '', duration: 0, format: extOf(file.name), added: Date.now(), linked: false, saved: true, bad: false, url: null, cover: null };
+        t = { key, type: 'local', name: file.name, title: '', artist: '', album: '', duration: 0, format: extOf(file.name), added: Date.now(), linked: false, kept: false, saved: true, bad: false, url: null, cover: null };
         state.tracks.push(t);
         byKey.set(key, t);
         added++;
       }
       await link(t, file);
       if (!t.duration) await probe(t);
+      if (t.kept) { t.orig = null; t.origCover = null; }   // already in storage from an earlier visit
+      else if (keeper && !t.bad) await keeper.add(t, file, t.origCover);
+      if (done % 10 === 0) save();
       softRender();
     }
     save();
     renderAll();
-    toast(`Done: ${added} new, ${relinked} linked again`);
+    const bits = [];
+    if (added) bits.push(`${added} new`);
+    if (relinked) bits.push(`${relinked} linked again`);
+    toast(`Done: ${bits.join(', ')}. ${keeper ? keepNote(keeper.tally) : ''}`.trim(), 6000);
   }
 
   /* ---------- playback queue ---------- */
@@ -1426,6 +1665,25 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
       failTrack(t, `Blocked "${t.title || t.name}": its stream is not secure (http).`, 'Not secure');
       afterFail(key);
       return;
+    }
+    // A song kept in storage is opened now, when it is played.
+    if (t.type !== 'remote' && !t.url) {
+      try { await openKept(t); }
+      catch (e) {
+        if (e && e.missing) {
+          t.kept = false;
+          t.linked = false;
+          save();
+          toast(`"${t.title || t.name}" is no longer in storage. Add it again to play it.`, 5000);
+          afterFail(key);
+        } else {
+          toast(`Can't open "${t.title || t.name}" from storage right now.`, 5000);
+          audio.pause();
+          renderAll();
+        }
+        return;
+      }
+      if (state.current !== key) return;   // the listener moved on while this opened
     }
     audio.src = t.url;
     audio.play().catch(() => { /* a real failure arrives through the audio error event */ });
@@ -1593,13 +1851,14 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   async function removeTrack(key) {
     const t = byKey.get(key);
     if (!t) return;
-    const yes = await modal({ title: 'Remove from library?', text: `"${t.title || t.name}" leaves Tunebox. ${t.type === 'remote' ? 'The song stays on its website.' : 'Your file is not deleted.'}`, ok: 'Remove', danger: true });
+    const yes = await modal({ title: 'Remove from library?', text: `"${t.title || t.name}" leaves Tunebox. ${t.type === 'remote' ? 'The song stays on its website.' : t.kept ? 'Tunebox deletes its stored copy. Your original file is not touched.' : 'Your file is not deleted.'}`, ok: 'Remove', danger: true });
     if (yes !== true) return;
     if (state.current === key) { audio.pause(); audio.removeAttribute('src'); audio.load(); state.current = null; }
     if (t.type !== 'remote') {
       if (t.url) URL.revokeObjectURL(t.url);
       if (t.cover && t.cover.startsWith('blob:')) URL.revokeObjectURL(t.cover);
     }
+    if (t.type !== 'remote') dropKept(key);
     state.tracks = state.tracks.filter((x) => x.key !== key);
     byKey.delete(key);
     state.playlists.forEach((p) => { p.keys = p.keys.filter((k) => k !== key); });
@@ -1612,6 +1871,46 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   }
 
   /* ---------- menus and dialogs ---------- */
+  // Shows the menu: a popover beside the button on a computer, a sheet from the bottom on a phone.
+  // items are [label, action, icon, dangerous, hint]. head is the sheet's header (phones only).
+  // cls adds a class to the menu, and up opens a popover above its button.
+  function showMenu(anchor, items, head, cls, up) {
+    const m = els.menu;
+    const sheet = isPhone();
+    m.className = 'menu' + (cls ? ' ' + cls : '');
+    const quick = cls === 'quick';   // the + button shows itself as open only while its own pop-up is up
+    els.fab.classList.toggle('open', quick);
+    els.fab.setAttribute('aria-expanded', quick ? 'true' : 'false');
+    m.innerHTML = (sheet ? head : '') + items.map(([label, , ic, danger, hint], i) => `<button class="mi${danger ? ' danger' : ''}" role="menuitem" data-i="${i}">${icon(ic)}${hint ? `<span class="mt"><b>${esc(label)}</b><small>${esc(hint)}</small></span>` : `<span>${esc(label)}</span>`}</button>`).join('');
+    m.onclick = (e) => {
+      const b = e.target.closest('button[data-i]');
+      if (!b) return;
+      const fn = items[+b.dataset.i][1];
+      closeMenu();
+      fn();
+    };
+    els.scrim.hidden = !sheet;
+    m.hidden = false;
+    if (sheet) {
+      m.style.top = '';
+      m.style.left = '';
+    } else {
+      const r = anchor.getBoundingClientRect();
+      const w = m.offsetWidth, h = m.offsetHeight;
+      let top = (up || r.bottom + h + 8 > innerHeight) ? Math.max(8, r.top - h - (up ? 12 : 4)) : r.bottom + 4;
+      let left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8));
+      if (up && r.top - h - 12 < 8) {
+        // A short window has no room above the button, so the pop-up opens beside it.
+        left = Math.max(8, r.left - w - 12);
+        top = Math.max(8, Math.min(r.bottom - h, innerHeight - h - 8));
+      }
+      m.style.top = top + 'px';
+      m.style.left = left + 'px';
+    }
+    // Someone using the keyboard lands on the first choice.
+    if (document.body.classList.contains('kbd')) { const first = $('.mi', m); if (first) first.focus(); }
+  }
+
   function openMenu(anchor, key) {
     const t = lookup(key);
     if (!t) return;
@@ -1629,28 +1928,36 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     if (t.type === 'remote' && t.infoUrl) items.push([t.live ? 'Open station website' : `Open on ${SOURCE_NAME[t.source] || 'website'}`, () => openExternal(t.infoUrl), 'external']);
     if (inLibrary(t)) items.push(['Remove from library', () => removeTrack(key), 'trash', true]);
     else if (t.type === 'remote') items.push([t.isItem ? 'Hide this album' : t.live ? 'Hide this station' : 'Hide this song', () => hideKey(key), 'eyeoff']);
-    const m = els.menu;
-    const sheet = isPhone();
-    const head = sheet ? `<div class="mh">${art(t, 'thumb')}<div class="ti-txt"><div class="t1">${esc(t.title || t.name)}</div><div class="t2"><span class="a">${esc(t.artist || (t.live ? 'Live radio' : t.isItem ? 'Album' : 'Unknown artist'))}</span></div></div></div>` : '';
-    m.innerHTML = head + items.map(([label, , ic, danger], i) => `<button class="mi${danger ? ' danger' : ''}" role="menuitem" data-i="${i}">${icon(ic)}<span>${esc(label)}</span></button>`).join('');
-    m.onclick = (e) => {
-      const b = e.target.closest('button[data-i]');
-      if (!b) return;
-      const fn = items[+b.dataset.i][1];
-      closeMenu();
-      fn();
-    };
-    els.scrim.hidden = !sheet;
-    m.hidden = false;
-    if (sheet) { m.style.top = ''; m.style.left = ''; return; }
-    const r = anchor.getBoundingClientRect();
-    const w = m.offsetWidth, h = m.offsetHeight;
-    const top = r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4;
-    const left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8));
-    m.style.top = top + 'px';
-    m.style.left = left + 'px';
+    const head = `<div class="mh">${art(t, 'thumb')}<div class="ti-txt"><div class="t1">${esc(t.title || t.name)}</div><div class="t2"><span class="a">${esc(t.artist || (t.live ? 'Live radio' : t.isItem ? 'Album' : 'Unknown artist'))}</span></div></div></div>`;
+    showMenu(anchor, items, head);
   }
-  function closeMenu() { els.menu.hidden = true; els.menu.onclick = null; els.scrim.hidden = true; }
+
+  // The round + button: what you do most to build a library, in one place.
+  const quickOpen = () => !els.menu.hidden && els.menu.classList.contains('quick');
+  function openQuick() {
+    const folder = !isPhone() && !/Android/i.test(navigator.userAgent);   // folder picking is for computers
+    const items = [['Add songs', () => doAction('add'), 'note', false, 'From this device']];
+    if (folder) items.push(['Add a folder', () => doAction('addfolder'), 'folder', false, 'Every song inside it']);
+    items.push(
+      ['New playlist', () => doAction('newpl'), 'listplus', false, 'Group songs your way'],
+      ['Browse free music', () => navigate('discover'), 'compass', false, 'Openly licensed, no account'],
+      ['Listen to radio', () => navigate('radio'), 'radio', false, 'Live stations, no sign-up']
+    );
+    const head = `<div class="mh"><span class="qh">${icon('plus')}</span><div class="ti-txt"><div class="t1">Add or manage</div><div class="t2"><span class="a">Songs, playlists and free music</span></div></div></div>`;
+    showMenu(els.fab, items, head, 'quick', true);
+  }
+  function closeMenu() {
+    els.menu.hidden = true;
+    els.menu.onclick = null;
+    els.scrim.hidden = true;
+    els.fab.classList.remove('open');
+    els.fab.setAttribute('aria-expanded', 'false');
+  }
+  // The round button sits just above the player bar, wherever that bar is (a phone also has a bottom bar).
+  function placeFab() {
+    const r = els.dock.getBoundingClientRect();
+    if (r.height) els.fab.style.bottom = Math.round(innerHeight - r.top + 14) + 'px';
+  }
 
   function openExternal(url) {
     if (!webUrl(url)) return;
@@ -1938,7 +2245,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     const n = unlinkedCount();
     const h = state.tracks.filter((t) => inLibrary(t) && !ncOk(t)).length;
     let html = '';
-    if (n) html += `<div class="banner"><span class="bt">${icon('info')}<span>${plural(n, 'saved song')} ${n === 1 ? 'needs' : 'need'} the file added again. Browsers can't keep audio files between visits.</span></span><button class="btn primary sm" data-act="add">Add files</button></div>`;
+    if (n) html += `<div class="banner"><span class="bt">${icon('info')}<span>${plural(n, 'saved song')} ${n === 1 ? 'needs' : 'need'} the file added again.${keepOn() ? ` Add ${n === 1 ? 'it' : 'them'} once more and Tunebox will keep ${n === 1 ? 'it' : 'them'} from now on.` : ' Songs are not kept between visits while Keep my songs is off in Settings.'}</span></span><button class="btn primary sm" data-act="add">Add files</button></div>`;
     if (h) html += `<div class="banner"><span class="bt">${icon('info')}<span>${plural(h, 'saved song')} ${h === 1 ? 'is' : 'are'} hidden because non-commercial songs are switched off.</span></span><button class="btn ghost sm" data-nc="on">Show them</button></div>`;
     return html;
   };
@@ -1986,7 +2293,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
       ${state.playlists.length ? `<div class="sec-head"><h2 class="h-sec">Your playlists</h2><button class="linkbtn" data-go="playlists">See all</button></div><div class="grid">${state.playlists.slice(0, 6).map(plCard).join('')}</div>` : ''}
       <div class="sec-head"><h2 class="h-sec">Browse by genre</h2><button class="linkbtn" data-go="discover">All genres</button></div>
       ${genreTiles(GENRE_PICKS)}
-      <p class="fine">Tunebox plays your own files and openly licensed music exactly as provided. No re-encoding, no content filter. Your library is saved in this browser only.</p>`;
+      <p class="fine">Tunebox plays your own files and openly licensed music exactly as provided. No re-encoding, no content filter. ${keepOn() ? 'Your library and the songs you add are kept in this browser only.' : 'Your library is saved in this browser only.'}</p>`;
   }
 
   function viewLibrary() {
@@ -2140,6 +2447,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     const localCount = state.tracks.filter((t) => t.type !== 'remote' && inLibrary(t)).length;
     const remoteCount = state.tracks.filter((t) => t.type === 'remote' && inLibrary(t)).length;
     const theme = getTheme(), accent = getAccent(), nc = getNC();
+    const keep = keepOn(), keptN = keptTracks().length;
     const seg = (items, cur, attr, label) => `<div class="seg" role="radiogroup" aria-label="${label}">${items.map(([v, l]) => `<button role="radio" aria-checked="${cur === v}" class="${cur === v ? 'on' : ''}" ${attr}="${v}">${l}</button>`).join('')}</div>`;
     const src = (id, name, text) => `<li><i class="dot" style="--h:${SRC_HUE[id]}"></i><div><b>${name}</b><span>${text}</span></div></li>`;
     return `
@@ -2191,6 +2499,17 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
         <div class="inline"><button class="btn ghost" data-act="unhide"${hiddenKeys.size ? '' : ' disabled'}>${icon('eyeoff')}Show hidden items again</button></div>
       </div>
       <div class="setting">
+        <div class="set-row">
+          <div>
+            <h3 class="set-title">Keep my songs</h3>
+            <p class="sub">Songs you add stay in Tunebox, so you do not have to add them again next time. Tunebox copies them into this browser's storage, which uses space on this device.</p>
+          </div>
+          <button class="switch" role="switch" aria-checked="${keep}" data-keep="${keep ? 'off' : 'on'}" aria-label="Keep my songs in this browser"></button>
+        </div>
+        <p class="sub keep-note">${keptN ? `${plural(keptN, 'song')} kept, using ${fmtSize(keptBytes())}.` : 'No songs are kept yet.'} If the device runs very low on space, the browser may clear them. Tunebox then asks you to add them again.</p>
+        <div class="inline"><button class="btn ghost" data-act="keep-free"${keptN ? '' : ' disabled'}>${icon('trash')}Free up space</button></div>
+      </div>
+      <div class="setting">
         <h3 class="set-title">Your data</h3>
         <p class="sub">${plural(localCount, 'local song')} · ${plural(remoteCount, 'saved online song')} · ${plural(state.playlists.length, 'playlist')}</p>
         <div class="inline"><button class="btn danger" data-act="erase-all">${icon('trash')}Erase library and playlists</button></div>
@@ -2199,7 +2518,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   }
 
   // Keyboard users keep their place when a list is drawn again.
-  const FOCUS_ATTRS = ['data-more', 'data-heart', 'data-key', 'data-item', 'data-pl', 'data-act', 'data-go', 'data-dgenre', 'data-dsrc', 'data-rgenre', 'data-gtile', 'data-nc', 'data-quality', 'data-theme-set', 'data-accent-set'];
+  const FOCUS_ATTRS = ['data-more', 'data-heart', 'data-key', 'data-item', 'data-pl', 'data-act', 'data-go', 'data-dgenre', 'data-dsrc', 'data-rgenre', 'data-gtile', 'data-nc', 'data-keep', 'data-quality', 'data-theme-set', 'data-accent-set'];
   const focusToken = (el) => { for (const a of FOCUS_ATTRS) if (el.hasAttribute(a)) return [a, el.getAttribute(a)]; return null; };
 
   function renderMain() {
@@ -2354,7 +2673,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     npReturn = null;
   }
 
-  function renderAll() { renderMain(); renderNav(); paintControls(); }
+  function renderAll() { renderMain(); renderNav(); paintControls(); placeFab(); }
 
   const navStack = [];   // screens to go back to
   function navigate(view, plId = null, isBack = false) {
@@ -2388,7 +2707,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   }
 
   async function eraseAll() {
-    const yes = await modal({ title: 'Erase library and playlists?', text: 'Removes local song links, saved online songs and playlists from this device. Your files are not touched.', ok: 'Erase', danger: true });
+    const yes = await modal({ title: 'Erase library and playlists?', text: 'Removes your songs (and the copies Tunebox keeps of them), saved online songs and playlists from this device. Your original files are not touched.', ok: 'Erase', danger: true });
     if (yes !== true) return;
     state.tracks.forEach((t) => {
       if (t.type !== 'remote') {
@@ -2396,6 +2715,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
         if (t.cover && t.cover.startsWith('blob:')) URL.revokeObjectURL(t.cover);
       }
     });
+    dropAllKept().catch(() => { /* nothing was stored */ });
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -2495,6 +2815,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
       case 'save-jam': return saveJamKey();
       case 'clear-jam': localStorage.removeItem(JAM_KEY); toast('Jamendo key removed'); return renderMain();
       case 'erase-all': return eraseAll();
+      case 'keep-free': return freeSpace();
       case 'np-open': return openNowPlaying(false);
       case 'np-queue': return openNowPlaying(true);
       case 'np-close': return closeNowPlaying();
@@ -2530,6 +2851,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
 
   document.addEventListener('click', (e) => {
     const t = e.target;
+    if (t.closest('#fab')) { e.stopPropagation(); const was = quickOpen(); closeMenu(); if (!was) openQuick(); return; }
     const more = t.closest('[data-more]');
     if (more) { e.stopPropagation(); openMenu(more, more.dataset.more); return; }
     if (!t.closest('#menu')) closeMenu();
@@ -2555,6 +2877,8 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     if (rgenre) { state.radio.genre = rgenre.dataset.rgenre; doRadio(); return; }
     const nc = t.closest('[data-nc]');
     if (nc) { localStorage.setItem(NC_KEY, nc.dataset.nc); renderMain(); toast(nc.dataset.nc === 'off' ? 'Non-commercial songs are hidden' : 'Non-commercial songs are included'); return; }
+    const kp = t.closest('[data-keep]');
+    if (kp) { setKeep(kp.dataset.keep === 'on'); return; }
     const copy = t.closest('[data-copy]');
     if (copy) { copyText(($('#creditText') || {}).value || ''); return; }
     const quality = t.closest('[data-quality]');
@@ -2599,7 +2923,25 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   });
 
   const topbar = $('.topbar');
-  els.main.addEventListener('scroll', () => topbar.classList.toggle('stuck', els.main.scrollTop > 6), { passive: true });
+  let fabTimer = 0;
+  els.main.addEventListener('scroll', () => {
+    const top = els.main.scrollTop;
+    topbar.classList.toggle('stuck', top > 6);
+    if (!els.menu.hidden && !isPhone()) closeMenu();
+    if (top > 0) {
+      els.fab.classList.add('away');
+      clearTimeout(fabTimer);
+      fabTimer = setTimeout(() => els.fab.classList.remove('away'), 700);
+    }
+  }, { passive: true });
+  els.fab.addEventListener('focus', () => els.fab.classList.remove('away'));
+  window.addEventListener('resize', placeFab);
+  // On a phone the on-screen keyboard needs the room, so the + button steps aside while you type.
+  document.addEventListener('focusin', (e) => {
+    const x = e.target;
+    if (x.tagName === 'TEXTAREA' || (x.tagName === 'INPUT' && ['text', 'search', 'url', 'email', 'password', 'number'].includes(x.type))) document.body.classList.add('typing');
+  });
+  document.addEventListener('focusout', () => document.body.classList.remove('typing'));
 
   els.vols.forEach((v) => v.addEventListener('input', () => {
     audio.volume = +v.value;
@@ -2653,7 +2995,22 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
 
   document.addEventListener('keydown', (e) => {
     if (!els.modal.hidden) return;
-    if (e.key === 'Escape') { if (!els.menu.hidden) closeMenu(); else if (npOpen) closeNowPlaying(); return; }
+    if (e.key === 'Escape') {
+      if (!els.menu.hidden) { const q = quickOpen(); closeMenu(); if (q && document.body.classList.contains('kbd')) els.fab.focus(); }
+      else if (npOpen) closeNowPlaying();
+      return;
+    }
+    // Tab leaves the quick-actions pop-up and carries on from the + button.
+    if (e.key === 'Tab' && quickOpen()) { closeMenu(); els.fab.focus(); return; }
+    if (!els.menu.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      const mis = Array.from(els.menu.querySelectorAll('.mi'));
+      if (mis.length) {
+        e.preventDefault();
+        const at = mis.indexOf(document.activeElement);
+        mis[e.key === 'ArrowDown' ? (at + 1) % mis.length : (at <= 0 ? mis.length - 1 : at - 1)].focus();
+      }
+      return;
+    }
     // Enter or Space on a focused song, card or queue row does what a click does.
     const hit = e.target.closest ? e.target.closest('[data-key],[data-item],[data-pl],[data-q]') : null;
     if (hit && hit === e.target && (e.key === 'Enter' || e.code === 'Space')) { e.preventDefault(); hit.click(); return; }
@@ -2670,6 +3027,8 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   });
 
   window.addEventListener('pagehide', save);
+  // Phones often close a page without pagehide, so the library is also saved when the page goes to the background.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
 
   /* ---------- start ---------- */
   // The Android app calls this when it goes to the background, so audio stops with the screen.
@@ -2695,6 +3054,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   // Phones do not offer folder picking inside the Android app.
   if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('.desk').forEach((el) => { el.hidden = true; });
   renderAll();
+  checkKept();
 })();
 </script>
 </body>

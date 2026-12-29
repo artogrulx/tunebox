@@ -11,6 +11,8 @@ More music with no sign-up for any of it, and a new look.
 - A full-screen player with a big cover, all the controls and an **Up next** queue. Tap a song in the queue to jump to it.
 - Light and dark themes, or follow the device, and five accent colors. They are in **Settings**, under Appearance.
 - Phones get a bottom bar, a mini player, and menus and dialogs that slide up from the bottom. In the Android app, Back first closes a dialog or the full player, or goes to the previous screen, and only then leaves the app.
+- A round **+** button above the player bar that opens a quick pop-up: Add songs, Add a folder (computers only), New playlist, Browse free music and Listen to radio. It steps aside while you scroll or type. On phones the pop-up slides up from the bottom and the top bar no longer has its own **+**. It works from the keyboard too: Enter opens it, the arrow keys move, Escape closes it.
+- Songs you add now stay after you close Tunebox. Each file is copied into the browser's own storage (IndexedDB), together with its cover (shrunk to 512 pixels), so the song plays at once next time with no need to add it again. Cookies could not do this: they hold about 4 KB each and are sent with every page request. In **Settings**, **Keep my songs** turns it off, shows the space used and has **Free up space**. Tunebox stops before the browser's storage allowance runs out, says when a song did not fit, and asks for a file again if the browser has cleared it.
 - A heart on every online song, in search results, radio and albums, to save it to your library in one tap.
 - Placeholders that show the shape of the list while a source answers, and an equalizer on the song that is playing. The browser tab shows the song title.
 - Keyboard: `/` jumps to search, Enter or Space plays the focused song, Escape closes a menu or the full player. Dialogs keep focus inside them.
@@ -32,6 +34,8 @@ More music with no sign-up for any of it, and a new look.
 - Jamendo is optional and works as before with your own client ID.
 - Online audio must use https. Anything else is refused with a message.
 - The whole player page was redesigned. Every feature is still there, in the same single file with no build step and no network fonts.
+- Songs added with an earlier version still need their file added once more. After that they are kept.
+- The library is also saved when the page goes to the background, not only when it closes, because phones often close a page without telling it.
 - Android app version 1.1.0 (version code 2).
 
 ### Fixed
