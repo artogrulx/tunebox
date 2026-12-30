@@ -34,6 +34,7 @@ To always start the newest version from a server you host, use the launcher: a s
 
 - **Add music:** tap **+ Add music** (on a phone, the round **+** button) and pick songs. On a computer you can also pick a whole folder.
 - **Quick actions:** the round **+** button above the player bar opens a small pop-up: add songs or a folder, start a playlist, browse free music or listen to radio.
+- **Abilities:** press `Ctrl+K` (`⌘K` on a Mac), or choose **All abilities** in the **+** pop-up, and type: `sleep 30`, `speed 1.5`, `skip 45`, a song, an artist, a genre. **Make your own ability** combines what to play, the order, speed, volume, repeat and a sleep timer, and you can name it to keep it. Speed and the sleep timer last until you close Tunebox.
 - **Full player:** tap the player bar (or the arrow at its right end) to open the big cover and the **Up next** queue. Tap a song in the queue to jump to it. On Android, Back closes it.
 - **Look:** **Settings** has Dark, Light and Match device, and five accent colors.
 - **Keyboard:** `/` jumps to search, Enter or Space plays the focused song, and Escape closes a menu or the full player.

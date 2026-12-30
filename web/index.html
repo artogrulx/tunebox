@@ -381,6 +381,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .mh{display:none}
 .modal{position:fixed;left:0;top:0;right:0;bottom:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,5,10,.62);animation:fade .16s ease-out}
 .sheet{width:min(440px,100%);max-height:86vh;overflow:auto;padding:24px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.55);animation:pop .18s ease-out}
+.sheet.wide{width:min(580px,100%);display:flex;flex-direction:column;overflow:hidden}
+.sheet.wide .bform{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheet.wide .bsum,.sheet.wide .btns-row{flex-shrink:0}
 .sheet h3{font-size:20px;font-weight:750;letter-spacing:-.01em;margin-bottom:6px}
 .field{width:100%;height:46px;padding:0 14px;margin-top:12px;border-radius:12px;background:var(--raise);border:1px solid var(--line);color:var(--text)}
 textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
@@ -400,6 +403,39 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
 .drop-card b{font-size:22px;letter-spacing:-.01em}
 .drop-card span.sub{color:var(--sub);font-size:14px}
 .bottomnav{display:none}
+
+/* abilities: a launcher that finds anything Tunebox can do, and a builder that combines settings */
+.abil{position:fixed;left:0;top:0;right:0;bottom:0;z-index:65;display:flex;align-items:flex-start;justify-content:center;padding:9vh 16px 16px;padding:max(9vh,16px) 16px 16px;background:rgba(3,5,10,.55);animation:fade .16s ease-out}
+.abil-card{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.55);overflow:hidden;animation:pop .16s ease-out}
+.abil-top{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 18px;border-bottom:1px solid var(--line);color:var(--faint)}
+.abil-top input{flex:1;min-width:0;height:46px;background:none;border:0;color:var(--text);font-size:17px}
+.abil-top input,.abil-top input:focus{outline:none}
+.abil-top input::placeholder{color:var(--faint)}
+.abil-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px}
+.abh{padding:12px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+.abi{display:flex;align-items:center;gap:14px;min-height:48px;padding:8px 12px;border-radius:12px;cursor:pointer}
+.abi .i{width:20px;height:20px;color:var(--acc-text)}
+.abi.big{background:rgba(var(--acc-rgb),.09)}
+.abi.on,.abi.big.on{background:rgba(var(--acc-rgb),.18)}
+.abi.off{opacity:.55}
+.abi.danger .i,.abi.danger b{color:var(--danger)}
+.abt{display:flex;flex-direction:column;min-width:0;flex:1}
+.abt b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abt small{margin-top:1px;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abk{display:none;flex-shrink:0;font-size:12px;font-weight:650;color:var(--faint);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.abi.on .abk{display:inline-block}
+.abil-none{padding:16px 14px 6px;color:var(--sub);font-size:14px}
+.abil-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:10px 18px 12px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;line-height:1.45}
+.abil-foot b{color:var(--text);font-variant-numeric:tabular-nums}
+.abil-foot .hint{flex-shrink:0;white-space:nowrap}
+.bform{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:11px -3px 0;padding:3px}
+.bf{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:12.5px;font-weight:650;color:var(--sub)}
+.bf.wide{grid-column:1 / -1}
+.bf select,.bf .field{width:100%;height:42px;margin:0;padding:0 10px;border-radius:12px;background:var(--raise);border:1px solid var(--line);color:var(--text);font-size:14.5px;font-weight:500}
+.bf select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.18)}
+.bf option,.bf optgroup{background:var(--card);color:var(--text)}
+.bsum{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(var(--acc-rgb),.1);color:var(--text);font-size:13.5px;line-height:1.45}
+.bsum small{display:block;margin-top:4px;color:var(--sub);font-size:12.5px}
 
 @keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 @keyframes wv{0%,100%{transform:scaleY(.42)}50%{transform:scaleY(1)}}
@@ -501,6 +537,12 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   .mi .mt small{font-size:13px}
   .modal{align-items:flex-end;padding:0}
   .sheet{width:100%;max-height:88vh;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;border-bottom:0;animation:sheet .26s cubic-bezier(.2,.8,.2,1)}
+  .abil{padding:8px;padding:max(env(safe-area-inset-top,0px),8px) 8px 8px}
+  .abil-card{border-radius:18px}
+  .abil-foot{padding:10px 14px 12px}
+  .abil-foot .hint{display:none}
+  .abi{min-height:54px}
+  .bform{grid-template-columns:1fr}
   .chips.scroll{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   .chips.scroll::-webkit-scrollbar{display:none}
 }
@@ -607,6 +649,18 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
 <div id="scrim" class="scrim" hidden></div>
 <div id="menu" class="menu" role="menu" hidden></div>
 <div id="modal" class="modal" hidden></div>
+<div id="abil" class="abil" hidden>
+  <div class="abil-card" role="dialog" aria-modal="true" aria-label="Abilities">
+    <div class="abil-top">
+      <span class="ico" data-icon="search"></span>
+      <input id="abIn" type="text" role="combobox" aria-expanded="true" aria-controls="abList" aria-autocomplete="list" aria-label="Search abilities" placeholder="What do you want to do?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <button class="icon-btn" id="abClose" type="button" data-icon="close" aria-label="Close abilities"></button>
+    </div>
+    <ul class="abil-list" id="abList" role="listbox" aria-label="Abilities"></ul>
+    <div class="abil-foot"><span id="abFoot"></span><span class="hint">↑ ↓ choose · Enter run · Esc close</span></div>
+    <div class="sr" id="abStatus" role="status" aria-live="polite"></div>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="drop" class="drop" hidden><div class="drop-card"><span class="eico" data-icon="note"></span><b>Drop songs to add them</b><span class="sub">MP3, FLAC, M4A, WAV and more. Your files stay on this device.</span></div></div>
 
@@ -668,7 +722,13 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     listplus: '<path d="M4 6h12M4 12h8M4 18h6M17 14v6M14 17h6"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/>',
     eyeoff: '<path d="m4 4 16 16"/><path d="M9.8 6.3A9 9 0 0 1 12 6c4.6 0 7.6 3.8 8.6 6a14 14 0 0 1-2.4 3.3M6.4 8C4.7 9.4 3.6 11.1 3.4 12c1 2.2 4 6 8.6 6a9 9 0 0 0 3.2-.6"/><path d="M10.1 10.1a2.7 2.7 0 0 0 3.8 3.8"/>',
-    dot: '<circle cx="12" cy="12" r="2"/>'
+    dot: '<circle cx="12" cy="12" r="2"/>',
+    bolt: '<path d="M13.2 3 5.4 13.6h5.8L10.4 21l8.2-11h-5.9z"/>',
+    moon: '<path d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/>',
+    sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+    speed: '<path d="M4.4 17a8.4 8.4 0 1 1 15.2 0"/><path d="m12 13.6 3.6-4.4"/><circle cx="12" cy="13.8" r="1.1"/>',
+    fwd: '<path d="m5.5 6 6.5 6-6.5 6zM13 6l6.5 6-6.5 6z"/>',
+    back: '<path d="m18.5 6-6.5 6 6.5 6zM11 6l-6.5 6 6.5 6z"/>'
   };
   const FILLED = ['play', 'pause', 'prev', 'next', 'more'];
   const icon = (name, cls = '') => `<svg class="i${FILLED.includes(name) ? ' f' : ''}${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${PATHS[name] || ''}</svg>`;
@@ -1686,6 +1746,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
       if (state.current !== key) return;   // the listener moved on while this opened
     }
     audio.src = t.url;
+    applySpeed();   // a new source starts at the default speed, so the chosen speed is set again
     audio.play().catch(() => { /* a real failure arrives through the audio error event */ });
     renderAll();
   }
@@ -1941,7 +2002,8 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     items.push(
       ['New playlist', () => doAction('newpl'), 'listplus', false, 'Group songs your way'],
       ['Browse free music', () => navigate('discover'), 'compass', false, 'Openly licensed, no account'],
-      ['Listen to radio', () => navigate('radio'), 'radio', false, 'Live stations, no sign-up']
+      ['Listen to radio', () => navigate('radio'), 'radio', false, 'Live stations, no sign-up'],
+      ['All abilities', () => openAbilities(), 'bolt', false, `${bigNum(abilityCount().total)} things to do${isPhone() ? '' : ' · ' + KEYCAP}`]
     );
     const head = `<div class="mh"><span class="qh">${icon('plus')}</span><div class="ti-txt"><div class="t1">Add or manage</div><div class="t2"><span class="a">Songs, playlists and free music</span></div></div></div>`;
     showMenu(els.fab, items, head, 'quick', true);
@@ -2058,10 +2120,10 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
         const onButton = e.target.closest && e.target.closest('#modal button');
         if (e.key === 'Escape') { e.preventDefault(); finish(cancelVal); }
         else if (e.key === 'Enter' && input) { e.preventDefault(); finish(input.value.trim() || null); }
-        else if (e.key === 'Enter' && !opts && !onButton) { e.preventDefault(); finish(true); }
+        else if (e.key === 'Enter' && !opts && !onButton && e.target.tagName !== 'SELECT') { e.preventDefault(); finish(true); }   // Enter on a dropdown picks an option
         else if (e.key === 'Tab') {
           // Keep Tab inside the dialog.
-          const f = [...m.querySelectorAll('button, input')];
+          const f = [...m.querySelectorAll('button, input, select')];
           if (!f.length) return;
           const i = f.indexOf(document.activeElement);
           if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
@@ -2459,6 +2521,11 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
         <div class="swatches" role="radiogroup" aria-label="Accent color">${ACCENTS.map(([id, label, c]) => `<button class="swatch${accent === id ? ' on' : ''}" role="radio" aria-checked="${accent === id}" data-accent-set="${id}" style="background:${c}" title="${label}" aria-label="${label}">${icon('check')}</button>`).join('')}</div>
       </div>
       <div class="setting">
+        <h3 class="set-title">Abilities</h3>
+        <p class="sub">Search everything Tunebox can do: a sleep timer, speed, skipping, your songs and playlists, free music and radio. <b>Make your own ability</b> combines what to play, the order, speed, volume, repeat and a sleep timer, which gives millions of combinations. Press ${esc(KEYCAP)} anywhere, or use the + button.</p>
+        <div class="inline"><button class="btn primary" data-act="abilities">${icon('bolt')}Open abilities</button><span class="muted">${nfmt(abilityCount().total)} abilities</span></div>
+      </div>
+      <div class="setting">
         <h3 class="set-title">Stream quality</h3>
         <p class="sub">Best plays lossless FLAC from the Internet Archive when it exists. Smaller plays 128 kbps MP3 to save mobile data.</p>
         ${seg([['best', 'Best'], ['smaller', 'Smaller']], getQuality(), 'data-quality', 'Stream quality')}
@@ -2646,7 +2713,9 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     els.npBadges.innerHTML = [
       t.live ? '<span class="fmt live">LIVE</span>' : t.format ? `<span class="fmt${hiRes(t) ? ' hi' : ''}">${esc(t.format.toUpperCase())}</span>` : '',
       lic.text ? `<span class="lic${lic.cls}">${esc(lic.text)}</span>` : '',
-      `<span>${t.type === 'remote' ? esc(SOURCE_NAME[t.source] || 'Online') : 'From your device'}</span>`
+      `<span>${t.type === 'remote' ? esc(SOURCE_NAME[t.source] || 'Online') : 'From your device'}</span>`,
+      speed !== 1 && !t.live ? `<span class="fmt">${speedText(speed)}×</span>` : '',
+      sleepAt || sleepAfterSong ? '<span>Sleep timer on</span>' : ''
     ].join('');
     const from = Math.max(0, state.pos + 1);
     const upcoming = state.order.slice(from, from + 40).map((k, j) => ({ t: byKey.get(k), at: from + j })).filter((x) => x.t);
@@ -2776,7 +2845,10 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
     }
     updateSeek();
   });
-  audio.addEventListener('ended', () => next(true));
+  audio.addEventListener('ended', () => {
+    if (sleepAfterSong) { clearSleep(true); toast('Sleep timer: paused after the song. Good night!', 5000); return; }
+    next(true);
+  });
   audio.addEventListener('error', () => {
     const t = byKey.get(state.current);
     if (!t || !audio.getAttribute('src')) return;
@@ -2816,6 +2888,7 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
       case 'clear-jam': localStorage.removeItem(JAM_KEY); toast('Jamendo key removed'); return renderMain();
       case 'erase-all': return eraseAll();
       case 'keep-free': return freeSpace();
+      case 'abilities': return openAbilities();
       case 'np-open': return openNowPlaying(false);
       case 'np-queue': return openNowPlaying(true);
       case 'np-close': return closeNowPlaying();
@@ -2994,7 +3067,13 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   ['mousedown', 'touchstart', 'pointerdown'].forEach((n) => document.addEventListener(n, () => document.body.classList.remove('kbd'), { capture: true, passive: true }));
 
   document.addEventListener('keydown', (e) => {
-    if (!els.modal.hidden) return;
+    // Ctrl+K (Cmd+K on a Mac) opens or closes the abilities launcher from anywhere.
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === 'k') {
+      e.preventDefault();
+      if (els.modal.hidden) { if (abOpen) closeAbilities(true); else openAbilities(); }
+      return;
+    }
+    if (abOpen || !els.modal.hidden) return;   // the launcher and dialogs handle their own keys
     if (e.key === 'Escape') {
       if (!els.menu.hidden) { const q = quickOpen(); closeMenu(); if (q && document.body.classList.contains('kbd')) els.fab.focus(); }
       else if (npOpen) closeNowPlaying();
@@ -3030,11 +3109,576 @@ textarea.field{height:auto;min-height:88px;padding:12px 14px;resize:vertical}
   // Phones often close a page without pagehide, so the library is also saved when the page goes to the background.
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
 
+  /* ---------- abilities ---------- */
+  // An ability is one thing Tunebox can do. Some are ready-made. Some come from a number you type ("sleep 30", "speed 1.5") or
+  // from your own library (a song, a playlist, an artist). "Make your own" combines a few settings, and its combinations run into
+  // the millions. The launcher says which part of its count is which, so the big number stays honest.
+  const ABIL_KEY = 'tunebox.abilities';
+  const KEYCAP = /Mac|iPhone|iPad/i.test(navigator.platform || '') ? '⌘K' : 'Ctrl+K';
+  const nfmt = (n) => Number(n).toLocaleString('en');
+  const bigNum = (n) => (n >= 1e6 ? `${Math.floor(n / 1e5) / 10} million` : nfmt(n));
+  const lower = (s) => String(s == null ? '' : s).toLowerCase();
+  const speedText = (v) => String(Math.round(v * 100) / 100);
+  const minsText = (m) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} hr ${m % 60} min` : `${m / 60} hr`);
+  const secsText = (n) => (n < 60 ? plural(n, 'second') : n % 60 ? `${Math.floor(n / 60)} min ${n % 60} sec` : `${n / 60} min`);
+  // A number with an optional unit: 40, 40%, 1.5x, 30m, 45s. The unit is only there for the listener's comfort and is ignored.
+  const numOf = (tk) => { const m = /^(\d+(?:[.,]\d+)?)(?:x|×|%|m|min|mins|s|sec|secs)?$/.exec(tk); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+  const whole = (n) => n === Math.round(n);
+  // Every typed word must appear in the text, or the score is 0. A word that starts the text or one of its words counts for more than one in the middle.
+  function scoreOf(text, tokens) {
+    let s = 0;
+    for (let i = 0; i < tokens.length; i++) {
+      let best = 0, at = text.indexOf(tokens[i]);
+      while (at >= 0 && best < 4) {
+        const here = at === 0 ? 4 : /[\p{L}\p{N}]/u.test(text.charAt(at - 1)) ? 1 : 3;
+        if (here > best) best = here;
+        at = text.indexOf(tokens[i], at + 1);
+      }
+      if (!best) return 0;
+      s += best;
+    }
+    return s;
+  }
+  // How well an ability fits what was typed. `name` is what the row is called and `text` also holds its keywords. A match in the name counts for far more,
+  // so a song called "Night Drive" comes before the sleep timer, which only knows the word "night" as a keyword.
+  const rankOf = (name, text, tokens) => { const sc = scoreOf(text, tokens); return sc ? sc + (scoreOf(name, tokens) ? 10 : 0) : 0; };
+
+  /* speed, skipping, volume, the sleep timer and the queue */
+  let speed = 1, sleepAt = 0, sleepTimer = 0, sleepAfterSong = false;
+  const curTrack = () => byKey.get(state.current) || null;
+  const upNext = () => (state.pos >= 0 ? state.order.slice(state.pos + 1) : []);
+  const needSong = () => (state.current ? true : 'Play a song first');
+  const needSeek = () => (!state.current ? 'Play a song first' : isLive() ? 'Live radio cannot be skipped' : true);
+  const setFrom = (label) => { state.from = label; if (npOpen) paintNowPlaying(); };
+
+  // Live radio always plays at normal speed. A new source starts at the default speed, so both are set together.
+  function applySpeed() {
+    const r = isLive() ? 1 : speed;
+    audio.defaultPlaybackRate = r;
+    audio.playbackRate = r;
+  }
+  function setSpeed(x, quiet) {
+    speed = Math.min(3, Math.max(0.25, Math.round(x * 20) / 20));
+    applySpeed();
+    if (npOpen) paintNowPlaying();
+    if (!quiet) toast(isLive() ? `Live radio plays at normal speed. Songs will use ${speedText(speed)}×.` : speed === 1 ? 'Normal speed' : `Speed ${speedText(speed)}×`);
+  }
+  function seekBy(sec) {
+    if (!state.current || isLive()) return;
+    const d = audio.duration;
+    const end = isFinite(d) && d > 0 ? d : Infinity;
+    audio.currentTime = Math.max(0, Math.min(end, (audio.currentTime || 0) + sec));
+  }
+  function setVolume(p, quiet) {
+    audio.volume = Math.min(1, Math.max(0, p / 100));
+    if (audio.muted && audio.volume > 0) audio.muted = false;
+    syncVol();   // loading a song right after drops the pending volumechange event, so the sliders are painted here
+    save();
+    if (!quiet) toast(`Volume ${Math.round(audio.volume * 100)}%`);
+  }
+  function setRepeat(mode, quiet) {
+    state.repeat = mode;
+    save();
+    paintControls();
+    if (!quiet) toast(mode === 'off' ? 'Repeat off' : mode === 'all' ? 'Repeat all' : 'Repeat one');
+  }
+  function setTheme(v) { localStorage.setItem(THEME_KEY, v); applyLook(); renderMain(); toast(v === 'dark' ? 'Dark theme' : v === 'light' ? 'Light theme' : 'Matching your device'); }
+  function setAccent(id) { localStorage.setItem(ACCENT_KEY, id); applyLook(); renderAll(); toast('Accent color changed'); }
+
+  // The sleep timer pauses playback after some minutes, or when the song that plays now ends. It runs while Tunebox is open.
+  function clearSleep(quiet) {
+    clearTimeout(sleepTimer);
+    sleepTimer = 0; sleepAt = 0; sleepAfterSong = false;
+    if (npOpen) paintNowPlaying();
+    if (!quiet) toast('Sleep timer off');
+  }
+  function setSleep(minutes, quiet) {
+    clearSleep(true);
+    const ms = Math.round(minutes * 60000);
+    sleepAt = Date.now() + ms;
+    sleepTimer = setTimeout(sleepNow, ms);
+    if (npOpen) paintNowPlaying();
+    if (!quiet) toast(`Sleep timer: Tunebox will pause in ${minsText(minutes)}`);
+  }
+  function sleepAfter(quiet) {
+    clearSleep(true);
+    sleepAfterSong = true;
+    if (npOpen) paintNowPlaying();
+    if (!quiet) toast('Tunebox will pause when this song ends');
+  }
+  function sleepNow() {
+    clearSleep(true);
+    audio.pause();
+    toast('Sleep timer: paused. Good night!', 5000);
+  }
+  // A page that was frozen in the background cannot fire its timer, so the time is also checked when audio or the page wakes up.
+  function checkSleep() { if (sleepAt && Date.now() >= sleepAt) sleepNow(); }
+  audio.addEventListener('timeupdate', checkSleep);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkSleep(); });
+
+  function clearUpNext() { state.order = state.order.slice(0, state.pos + 1); if (npOpen) paintNowPlaying(); toast('Cleared up next'); }
+  function shuffleUpNext() { state.order = state.order.slice(0, state.pos + 1).concat(shuffleArr(upNext())); if (npOpen) paintNowPlaying(); toast('Shuffled up next'); }
+  function reverseUpNext() { state.order = state.order.slice(0, state.pos + 1).concat(upNext().reverse()); if (npOpen) paintNowPlaying(); toast('Reversed up next'); }
+
+  // Starts a list of songs and says where it came from in the full player.
+  function playFrom(keys, shuffleOn, label) {
+    if (!keys.some((k) => playable(byKey.get(k)))) { toast(libTracks().length ? 'Add your songs again first' : 'Add some music first'); return false; }
+    playList(keys, shuffleOn);
+    setFrom(label);
+    return true;
+  }
+  function playPlaylist(p, shuffleOn) { playFrom(p.keys.filter((k) => { const t = byKey.get(k); return t && ncOk(t); }), shuffleOn, p.name); }
+  function playRandom() {
+    const keys = libKeys().filter((k) => playable(byKey.get(k)));
+    if (!keys.length) { toast(libTracks().length ? 'Add your songs again first' : 'Add some music first'); return; }
+    playKey(keys[Math.floor(Math.random() * keys.length)], keys);
+    setFrom('Your library');
+  }
+  function listenRadio(id) {
+    const searched = state.radio.searched;   // opening Radio for the first time searches by itself
+    state.radio.genre = id;
+    state.radio.q = '';
+    navigate('radio');
+    if (searched) doRadio();
+  }
+
+  /* make your own: each list below multiplies the number of abilities the builder can make */
+  const ORDERS = [['asis', 'Normal order'], ['shuffle', 'Shuffled'], ['az', 'A to Z'], ['za', 'Z to A'], ['artist', 'By artist'], ['new', 'Newest first'], ['old', 'Oldest first'], ['short', 'Shortest first'], ['long', 'Longest first']];
+  const LIMITS = [[0, 'All of them'], [5, '5 songs'], [10, '10 songs'], [20, '20 songs'], [30, '30 songs'], [50, '50 songs'], [100, '100 songs']];
+  const SPEEDS = [['keep', 'Leave as it is'], [0.5, '0.5×'], [0.75, '0.75×'], [0.9, '0.9×'], [1, 'Normal (1×)'], [1.1, '1.1×'], [1.25, '1.25×'], [1.5, '1.5×'], [1.75, '1.75×'], [2, '2×']];
+  const VOLUMES = [['keep', 'Leave as it is']].concat([10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((v) => [v, `${v}%`]));
+  const REPEATS = [['keep', 'Leave as it is'], ['off', 'Off'], ['all', 'All'], ['one', 'One song']];
+  const SLEEPS = [['keep', 'Leave as it is'], [5, '5 minutes'], [10, '10 minutes'], [15, '15 minutes'], [20, '20 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '1 hour'], [90, '1 hour 30 minutes'], [120, '2 hours'], ['song', 'After the song']];
+  const defaultSpec = () => ({ what: 'all', order: 'asis', limit: 0, speed: 'keep', vol: 'keep', rep: 'keep', sleep: 'keep' });
+  // Saved abilities come from storage, so every value is checked against the lists above before it is used.
+  function cleanSpec(s) {
+    const d = defaultSpec();
+    s = s && typeof s === 'object' ? s : {};
+    const has = (list, v) => list.some((x) => String(x[0]) === String(v));
+    return {
+      what: typeof s.what === 'string' && s.what ? s.what.slice(0, 200) : d.what,
+      order: has(ORDERS, s.order) ? String(s.order) : d.order,
+      limit: has(LIMITS, s.limit) ? +s.limit : d.limit,
+      speed: has(SPEEDS, s.speed) ? (s.speed === 'keep' ? 'keep' : +s.speed) : d.speed,
+      vol: has(VOLUMES, s.vol) ? (s.vol === 'keep' ? 'keep' : +s.vol) : d.vol,
+      rep: has(REPEATS, s.rep) ? String(s.rep) : d.rep,
+      sleep: has(SLEEPS, s.sleep) ? (s.sleep === 'keep' || s.sleep === 'song' ? s.sleep : +s.sleep) : d.sleep
+    };
+  }
+  // What the builder can pick songs from: groups of the library, then each playlist, artist, album and file type in it.
+  function scopeList() {
+    const lib = libTracks();
+    const now = Date.now(), day = 86400000;
+    const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+    const out = [
+      { id: 'all', g: 'My songs', label: 'All my songs', from: 'from your library', pick: () => true },
+      { id: 'device', g: 'My songs', label: 'Songs from this device', from: 'from this device', pick: (t) => t.type !== 'remote' },
+      { id: 'online', g: 'My songs', label: 'Saved online songs', from: 'from your saved online songs', pick: (t) => t.type === 'remote' && !t.live },
+      { id: 'radio', g: 'My songs', label: 'Saved radio stations', from: 'from your saved radio stations', pick: (t) => !!t.live },
+      { id: 'len1', g: 'By length', label: 'Short songs (under 3 min)', from: 'under 3 minutes long', pick: (t) => !t.live && t.duration > 0 && t.duration < 180 },
+      { id: 'len2', g: 'By length', label: 'Medium songs (3 to 5 min)', from: '3 to 5 minutes long', pick: (t) => t.duration >= 180 && t.duration < 300 },
+      { id: 'len3', g: 'By length', label: 'Long songs (5 to 10 min)', from: '5 to 10 minutes long', pick: (t) => t.duration >= 300 && t.duration < 600 },
+      { id: 'len4', g: 'By length', label: 'Very long songs (over 10 min)', from: 'over 10 minutes long', pick: (t) => t.duration >= 600 },
+      { id: 'new1', g: 'Added', label: 'Added today', from: 'added today', pick: (t) => (t.added || 0) >= midnight.getTime() },
+      { id: 'new2', g: 'Added', label: 'Added in the last 7 days', from: 'added in the last 7 days', pick: (t) => (t.added || 0) >= now - 7 * day },
+      { id: 'new3', g: 'Added', label: 'Added in the last 30 days', from: 'added in the last 30 days', pick: (t) => (t.added || 0) >= now - 30 * day }
+    ];
+    state.playlists.forEach((p) => out.push({ id: `pl:${p.id}`, g: 'Playlists', label: p.name, from: `from the playlist “${p.name}”`, keys: p.keys }));
+    const uniq = (get) => Array.from(new Set(lib.map(get).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+    uniq((t) => t.artist).forEach((n) => out.push({ id: `ar:${n}`, g: 'Artists', label: n, from: `by ${n}`, pick: (t) => t.artist === n }));
+    uniq((t) => t.album).forEach((n) => out.push({ id: `al:${n}`, g: 'Albums', label: n, from: `from the album “${n}”`, pick: (t) => t.album === n }));
+    uniq((t) => String(t.format || '').toUpperCase()).forEach((n) => out.push({ id: `fm:${n}`, g: 'File types', label: `${n} songs`, from: `in ${n} format`, pick: (t) => String(t.format || '').toUpperCase() === n }));
+    return out;
+  }
+  const scopeKeys = (sc) => (sc.keys
+    ? sc.keys.filter((k) => { const t = byKey.get(k); return t && ncOk(t) && playable(t); })
+    : libTracks().filter((t) => playable(t) && sc.pick(t)).map((t) => t.key));
+  const lib2 = (a, b) => lower(a.artist).localeCompare(lower(b.artist)) || lower(a.title || a.name).localeCompare(lower(b.title || b.name));
+  function orderKeys(keys, how, isList) {
+    const T = (k) => byKey.get(k);
+    const name = (k) => lower(T(k).title || T(k).name);
+    const by = (f) => keys.slice().sort(f);
+    if (how === 'shuffle') return shuffleArr(keys.slice());
+    if (how === 'az') return by((a, b) => name(a).localeCompare(name(b)));
+    if (how === 'za') return by((a, b) => name(b).localeCompare(name(a)));
+    if (how === 'artist') return by((a, b) => lib2(T(a), T(b)));
+    if (how === 'new') return by((a, b) => (T(b).added || 0) - (T(a).added || 0));
+    if (how === 'old') return by((a, b) => (T(a).added || 0) - (T(b).added || 0));
+    if (how === 'short') return by((a, b) => (T(a).duration || 1e9) - (T(b).duration || 1e9));
+    if (how === 'long') return by((a, b) => (T(b).duration || 0) - (T(a).duration || 0));
+    return isList ? keys.slice() : by((a, b) => lib2(T(a), T(b)));   // a playlist keeps its own order, the library is sorted like the Library
+  }
+  const builderCount = (scopes) => (scopes || scopeList()).length * ORDERS.length * LIMITS.length * SPEEDS.length * VOLUMES.length * REPEATS.length * SLEEPS.length;
+  function describeSpec(sp, scopes) {
+    const sc = (scopes || scopeList()).find((s) => s.id === sp.what);
+    const how = { shuffle: 'shuffled', az: 'A to Z', za: 'Z to A', artist: 'sorted by artist', new: 'newest first', old: 'oldest first', short: 'shortest first', long: 'longest first' }[sp.order];
+    const play = sc ? `Plays ${sp.limit ? `up to ${plural(+sp.limit, 'song')}` : 'all songs'} ${sc.from}${how ? `, ${how}` : ''}.` : 'That list is not in your library any more.';
+    const set = [];
+    if (sp.speed !== 'keep') set.push(`speed ${speedText(+sp.speed)}×`);
+    if (sp.vol !== 'keep') set.push(`volume ${sp.vol}%`);
+    if (sp.rep !== 'keep') set.push(`repeat ${sp.rep === 'one' ? 'one song' : sp.rep}`);
+    if (sp.sleep === 'song') set.push('sleep after the song');
+    else if (sp.sleep !== 'keep') set.push(`sleep in ${minsText(+sp.sleep)}`);
+    return set.length ? `${play} Also sets ${set.join(', ')}.` : play;
+  }
+  function runCustom(sp, name) {
+    const sc = scopeList().find((s) => s.id === sp.what);
+    if (!sc) { toast('That list is not in your library any more'); return false; }
+    let keys = scopeKeys(sc);
+    if (!keys.length) { toast(libTracks().length ? 'No songs match that yet' : 'Add some music first'); return false; }
+    keys = orderKeys(keys, sp.order, !!sc.keys);
+    if (sp.limit) keys = keys.slice(0, +sp.limit);
+    if (sp.vol !== 'keep') setVolume(+sp.vol, true);
+    if (sp.rep !== 'keep') setRepeat(sp.rep, true);
+    if (sp.speed !== 'keep') setSpeed(+sp.speed, true);
+    if (sp.sleep === 'song') sleepAfter(true);
+    else if (sp.sleep !== 'keep') setSleep(+sp.sleep, true);
+    if (sp.order === 'shuffle') playList(keys, true);
+    else { state.shuffle = false; save(); playKey(keys[0], keys); }
+    setFrom(name || 'Your own ability');
+    toast(`${name ? `${name}: ` : ''}playing ${plural(keys.length, 'song')}`);
+    return true;
+  }
+
+  // Abilities the listener named and kept.
+  function loadSaved() {
+    try {
+      const v = JSON.parse(localStorage.getItem(ABIL_KEY) || '[]');
+      return (Array.isArray(v) ? v : []).filter((x) => x && typeof x.name === 'string' && x.name && x.id).slice(0, 60)
+        .map((x) => ({ id: String(x.id), name: x.name.slice(0, 40), spec: cleanSpec(x.spec) }));
+    } catch (e) { return []; }
+  }
+  function storeSaved(list) { try { localStorage.setItem(ABIL_KEY, JSON.stringify(list.slice(0, 60))); } catch (e) { /* storage full or blocked */ } }
+  function saveAbility(name, spec) {
+    const list = loadSaved().filter((a) => lower(a.name) !== lower(name));
+    list.unshift({ id: newId(), name: name.slice(0, 40), spec: cleanSpec(spec) });
+    storeSaved(list);
+  }
+  async function deleteSaved(s) {
+    const ok = await modal({ title: 'Delete this ability?', text: `"${s.name}" will be removed from your list. Your songs are not touched.`, ok: 'Delete', danger: true });
+    if (!ok) return;
+    storeSaved(loadSaved().filter((a) => a.id !== s.id));
+    toast('Ability deleted');
+  }
+  const savedAbilities = () => {
+    const list = loadSaved();
+    if (!list.length) return [];   // the library is only scanned for the lists when something is saved
+    const scopes = scopeList();
+    return list.map((s) => ({ t: s.name, cat: 'Yours', ic: 'bolt', kw: `yours saved custom ability ${lower(s.name)}`, hint: describeSpec(s.spec, scopes), run: () => runCustom(s.spec, s.name) }));
+  };
+
+  // The builder: a dialog with one list per setting. Naming the result keeps it as an ability.
+  async function openBuilder(start) {
+    closeAbilities(true);
+    const scopes = scopeList();
+    const sp = cleanSpec(start);
+    const sel = (id, label, list, cur) => `<label class="bf"><span>${label}</span><select id="${id}">${list.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+    const groups = [];
+    scopes.forEach((s) => { let g = groups.find((x) => x.name === s.g); if (!g) { g = { name: s.g, items: [] }; groups.push(g); } g.items.push(s); });
+    const what = `<label class="bf wide"><span>What to play</span><select id="bWhat">${groups.map((g) => `<optgroup label="${esc(g.name)}">${g.items.map((s) => `<option value="${esc(s.id)}"${s.id === sp.what ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+    const html = `<div class="bform">${what}${sel('bOrder', 'In this order', ORDERS, sp.order)}${sel('bLimit', 'How many', LIMITS, sp.limit)}${sel('bSpeed', 'Speed', SPEEDS, sp.speed)}${sel('bVol', 'Volume', VOLUMES, sp.vol)}${sel('bRep', 'Repeat', REPEATS, sp.rep)}${sel('bSleep', 'Sleep timer', SLEEPS, sp.sleep)}<label class="bf wide"><span>Name it to keep it as an ability (optional)</span><input id="bName" class="field" maxlength="40" placeholder="For example: Night mix" autocomplete="off"></label></div><p class="bsum" id="bSum" aria-live="polite"></p>`;
+    const root = els.modal;
+    let last = sp, lastName = '';
+    const val = (id) => { const el = $(`#${id}`, root); return el ? el.value : ''; };
+    const update = () => {
+      last = cleanSpec({ what: val('bWhat'), order: val('bOrder'), limit: val('bLimit'), speed: val('bSpeed'), vol: val('bVol'), rep: val('bRep'), sleep: val('bSleep') });
+      lastName = val('bName').trim();
+      const sum = $('#bSum', root);
+      if (sum) sum.innerHTML = `${esc(describeSpec(last, scopes))}<small>This is one of ${nfmt(builderCount(scopes))} combinations.${libTracks().length ? '' : ' Add some songs to play it.'}</small>`;
+    };
+    const done = modal({ title: 'Make your own ability', text: 'Pick what to play and how. Every combination is a different ability.', html, ok: 'Start' });
+    const sheet = $('.sheet', root);
+    if (sheet) sheet.classList.add('wide');   // two columns of dropdowns need more room than a plain question
+    root.onchange = update;
+    root.oninput = update;
+    update();
+    const first = $('#bWhat', root);
+    if (first) first.focus();
+    const ok = await done;   // the dialog empties itself when it closes, so the last values were kept above
+    root.onchange = null;
+    root.oninput = null;
+    if (!ok) return;
+    if (lastName) saveAbility(lastName, last);
+    runCustom(last, lastName);
+  }
+
+  /* what the launcher can find */
+  const needLib = () => (libTracks().length ? true : 'Add some music first');
+  const needQueue = () => (upNext().length ? true : 'Nothing is queued after this song');
+  const builderAbility = () => ({ t: 'Make your own ability…', cat: 'Builder', ic: 'bolt', big: true, kw: 'make build create custom own combine combination builder new', hint: `${nfmt(builderCount())} combinations of songs, order, speed, volume and more`, run: () => openBuilder() });
+  function readyMade() {
+    const L = [];
+    const add = (t, cat, ic, kw, run, ok, extra) => L.push(Object.assign({ t, cat, ic, kw: kw || '', run, ok }, extra || {}));
+    const stopped = audio.paused;
+    add(stopped ? 'Play' : 'Pause', 'Playing', stopped ? 'play' : 'pause', 'play pause resume toggle stop start', togglePlay);
+    add('Next song', 'Playing', 'next', 'next skip forward following', () => next(false), needSong);
+    add('Previous song', 'Playing', 'prev', 'previous back last before', prev, needSong);
+    add('Restart this song', 'Playing', 'prev', 'restart start over beginning again replay', () => { audio.currentTime = 0; }, needSeek);
+    add(state.shuffle ? 'Turn shuffle off' : 'Turn shuffle on', 'Playing', 'shuffle', 'shuffle random mix order', toggleShuffle);
+    add('Repeat off', 'Playing', 'repeat', 'repeat loop off none', () => setRepeat('off'), () => (state.repeat === 'off' ? 'Repeat is already off' : true));
+    add('Repeat all', 'Playing', 'repeat', 'repeat loop all queue playlist', () => setRepeat('all'), () => (state.repeat === 'all' ? 'Already repeating all' : true));
+    add('Repeat one song', 'Playing', 'repeat', 'repeat loop one single song', () => setRepeat('one'), () => (state.repeat === 'one' ? 'Already repeating this song' : true));
+    add('Open the full player', 'Playing', 'chevup', 'full player now playing cover big expand', () => openNowPlaying(false), needSong);
+    add('Play a random song', 'Playing', 'shuffle', 'random surprise any song pick', playRandom, needLib);
+    add('Play my whole library', 'Playing', 'play', 'play everything all songs library start', () => playFrom(libKeys(), false, 'Your library'), needLib);
+    add('Shuffle my whole library', 'Playing', 'shuffle', 'shuffle everything all songs library mix', () => playFrom(libKeys(), true, 'Your library'), needLib);
+    add('Show up next', 'Queue', 'queue', 'queue up next list coming', () => openNowPlaying(true), needSong);
+    add('Clear up next', 'Queue', 'close', 'clear queue empty remove up next', clearUpNext, needQueue);
+    add('Shuffle up next', 'Queue', 'shuffle', 'shuffle queue up next mix', shuffleUpNext, needQueue);
+    add('Reverse up next', 'Queue', 'queue', 'reverse queue up next flip backwards', reverseUpNext, needQueue);
+    add(audio.muted ? 'Unmute' : 'Mute', 'Sound', audio.muted ? 'volume' : 'mute', 'mute unmute silence quiet sound off', () => { audio.muted = !audio.muted; });
+    add('Volume…', 'Sound', 'volume', 'volume sound loud level', null, null, { fill: 'volume ', hint: 'Pick a level, or type volume 40' });
+    add('Sleep timer…', 'Sleep', 'moon', 'sleep timer minutes stop later night', null, null, { fill: 'sleep ', hint: 'Pick minutes, or type sleep 45' });
+    add('Sleep timer: after this song', 'Sleep', 'moon', 'sleep timer after this song end stop', () => sleepAfter(), () => (!state.current ? 'Play a song first' : isLive() ? 'Live radio has no end. Pick minutes instead' : true));
+    if (sleepAt || sleepAfterSong) add('Cancel the sleep timer', 'Sleep', 'close', 'cancel sleep timer off stop clear', () => clearSleep(false), null, { hint: sleepAt ? `Pauses in ${fmtLong(Math.max(1, (sleepAt - Date.now()) / 1000))}` : 'Pauses after this song' });
+    add('Speed…', 'Speed', 'speed', 'speed faster slower tempo rate', null, null, { fill: 'speed ', hint: 'Pick a speed, or type speed 1.25' });
+    add('Skip…', 'Skip', 'fwd', 'skip ahead back seconds forward rewind jump', null, null, { fill: 'skip ', hint: 'Jump forward or back, or type skip 45' });
+    add('Add songs', 'Library', 'note', 'add songs files music import upload pick', () => doAction('add'));
+    if (!isPhone() && !/Android/i.test(navigator.userAgent)) add('Add a folder', 'Library', 'folder', 'add folder directory import whole', () => doAction('addfolder'));
+    add('New playlist', 'Library', 'listplus', 'new playlist create make start', () => doAction('newpl'));
+    add(keepOn() ? 'Stop keeping my songs' : 'Keep my songs', 'Library', 'check', 'keep songs storage save remember stop offline', () => setKeep(!keepOn()));
+    add('Free up space', 'Library', 'trash', 'free up space storage clear delete kept songs', () => doAction('keep-free'), () => (keptTracks().length ? true : 'No songs are kept yet'));
+    add('Show hidden items again', 'Library', 'eyeoff', 'hidden unhide show again restore', () => doAction('unhide'), () => (hiddenKeys.size ? true : 'Nothing is hidden'));
+    add('Credits and license', 'This song', 'info', 'credits license info about song source', () => showInfo(state.current), () => { const t = curTrack(); return !t ? 'Play a song first' : t.type !== 'remote' ? 'Only online songs have credits' : true; });
+    add('Save this song to my library', 'This song', 'heart', 'save heart like favorite library keep', () => saveRemote(curTrack()), () => { const t = curTrack(); return !t ? 'Play a song first' : t.type !== 'remote' ? 'Only online songs can be saved' : inLibrary(t) ? 'Already in your library' : true; });
+    add('Copy the title and artist', 'This song', 'edit', 'copy title artist name share text clipboard', () => { const t = curTrack(); copyText([t.title || t.name, t.artist].filter(Boolean).join(' - ')); }, needSong);
+    add('Open its web page', 'This song', 'external', 'open web page website source link', () => openExternal(curTrack().infoUrl), () => { const t = curTrack(); return t && t.infoUrl ? true : 'This song has no web page'; });
+    [['home', 'Home', 'home'], ['search', 'Search', 'search'], ['discover', 'Discover', 'compass'], ['radio', 'Radio', 'radio'], ['library', 'Library', 'library'], ['settings', 'Settings', 'sliders']].forEach(([v, label, ic]) => {
+      add(`Go to ${label}`, 'Go to', ic, `${lower(label)} open show page screen`, () => { navigate(v); if (v === 'search') els.search.focus(); });
+    });
+    add('Dark theme', 'Look', 'moon', 'dark theme night mode black', () => setTheme('dark'), () => (getTheme() === 'dark' ? 'Already using the dark theme' : true));
+    add('Light theme', 'Look', 'sun', 'light theme day mode white bright', () => setTheme('light'), () => (getTheme() === 'light' ? 'Already using the light theme' : true));
+    add('Match my device theme', 'Look', 'sliders', 'match device system automatic auto theme', () => setTheme('auto'), () => (getTheme() === 'auto' ? 'Already matching your device' : true));
+    ACCENTS.forEach(([id, label]) => add(`Accent color: ${label}`, 'Look', 'dot', `accent color ${lower(label)} theme highlight`, () => setAccent(id), () => (getAccent() === id ? `${label} is already the accent` : true)));
+    L.push(builderAbility());
+    return L;
+  }
+  // Numbers you type. "sleep 30", "speed 1.5", "volume 40" and "skip 45" each give an ability for that exact number.
+  // With no number, the word alone lists a few common choices. A number alone ("45") lists every ability that takes it.
+  const NUMERIC = [
+    { kw: 'volume vol sound loud louder quiet quieter level percent', presets: [25, 50, 75, 100], count: 101,
+      fit: (n) => (whole(n) && n >= 0 && n <= 100 ? n : null),
+      make: (v) => ({ t: `Volume ${v}%`, cat: 'Sound', ic: 'volume', run: () => setVolume(v) }) },
+    { kw: 'sleep timer stop pause night bed minutes min later', presets: [5, 15, 30, 45, 60, 90], count: 720,
+      fit: (n) => (whole(n) && n >= 1 && n <= 720 ? n : null),
+      make: (v) => ({ t: `Sleep timer: ${minsText(v)}`, cat: 'Sleep', ic: 'moon', run: () => setSleep(v) }) },
+    { kw: 'speed faster slower tempo rate playback', presets: [0.75, 1, 1.25, 1.5, 2], count: 56,
+      fit: (n) => (n >= 0.25 && n <= 3 ? Math.round(n * 20) / 20 : null),   // snaps to the nearest 0.05
+      make: (v) => ({ t: v === 1 ? 'Normal speed (1×)' : `Speed ${speedText(v)}×`, cat: 'Speed', ic: 'speed', run: () => setSpeed(v) }) },
+    { kw: 'skip ahead forward fast seconds sec jump', presets: [10, 30, 60], count: 600,
+      fit: (n) => (whole(n) && n >= 1 && n <= 600 ? n : null),
+      make: (v) => ({ t: `Skip ahead ${secsText(v)}`, cat: 'Skip', ic: 'fwd', ok: needSeek, run: () => seekBy(v) }) },
+    { kw: 'skip back backward rewind seconds sec jump', presets: [10, 30, 60], count: 600,
+      fit: (n) => (whole(n) && n >= 1 && n <= 600 ? n : null),
+      make: (v) => ({ t: `Skip back ${secsText(v)}`, cat: 'Skip', ic: 'back', ok: needSeek, run: () => seekBy(-v) }) }
+  ];
+  // Abilities made from the listener's own songs, playlists, artists and albums, and from the genres of free music and radio.
+  function libraryHits(tokens) {
+    const top = (list, n) => list.sort((x, y) => y.s - x.s).slice(0, n);
+    // `name` is the part of a row that counts as its title and `text` adds the other words that can find it. The row itself is only built when it matches.
+    const hit = (list, name, text, off, make) => { const sc = rankOf(name, text, tokens); if (sc) list.push({ s: sc - off, a: make() }); };
+    const songs = libKeys().map((k) => byKey.get(k)).filter(playable);
+    const keys = songs.map((t) => t.key);
+    const wantNext = tokens.some((tk) => tk.indexOf('next') === 0 || tk.indexOf('queue') === 0);
+    const found = [];
+    songs.forEach((t) => {
+      const name = t.title || t.name;
+      const meta = lower(`${name} ${t.artist || ''} ${t.album || ''}`);
+      hit(found, lower(name), `play ${meta}`, 0, () => ({ t: `Play “${name}”`, cat: 'Songs', hint: t.artist || (t.live ? 'Radio station' : 'Song'), ic: t.live ? 'radio' : 'play', run: () => { playKey(t.key, keys); setFrom('Your library'); } }));
+      if (wantNext) hit(found, lower(name), `play next ${meta}`, 0, () => ({ t: `Play next: “${name}”`, cat: 'Songs', hint: t.artist || 'Song', ic: 'next', run: () => playNext(t.key) }));
+    });
+    const lists = [];
+    state.playlists.forEach((p) => {
+      [['Play', 'play', () => playPlaylist(p, false)], ['Shuffle', 'shuffle', () => playPlaylist(p, true)], ['Open', 'listplus', () => navigate('playlist', p.id)]].forEach(([verb, ic, run]) => {
+        hit(lists, lower(p.name), `${lower(verb)} playlist ${lower(p.name)}`, 0.5, () => ({ t: `${verb} playlist “${p.name}”`, cat: 'Playlists', hint: plural(p.keys.length, 'song'), ic, run }));
+      });
+    });
+    const artists = new Map(), albums = new Map();
+    songs.forEach((t) => {
+      if (t.artist) { if (!artists.has(t.artist)) artists.set(t.artist, []); artists.get(t.artist).push(t.key); }
+      if (t.album) { if (!albums.has(t.album)) albums.set(t.album, []); albums.get(t.album).push(t.key); }
+    });
+    const people = [], discs = [];
+    artists.forEach((ks, name) => {
+      [['Play songs by', 'play', false], ['Shuffle songs by', 'shuffle', true]].forEach(([verb, ic, sh]) => {
+        hit(people, lower(name), `${lower(verb)} ${lower(name)}`, 0.5, () => ({ t: `${verb} ${name}`, cat: 'Artists', hint: plural(ks.length, 'song'), ic, run: () => playFrom(ks, sh, name) }));
+      });
+    });
+    albums.forEach((ks, name) => {
+      hit(discs, lower(name), `play album ${lower(name)}`, 0.5, () => ({ t: `Play album “${name}”`, cat: 'Albums', hint: plural(ks.length, 'song'), ic: 'disc', run: () => playFrom(ks, false, name) }));
+    });
+    const browse = [], radios = [];
+    GENRES.forEach((g) => {
+      hit(browse, lower(g.label), `browse ${lower(g.label)} music discover free`, 1, () => ({ t: `Browse ${g.label} music`, cat: 'Discover', hint: 'Free, openly licensed songs', ic: 'compass', run: () => openGenre(g.id) }));
+    });
+    RADIO_GENRES.forEach((g) => {
+      hit(radios, lower(g.label), `listen to ${lower(g.label)} radio live stations`, 1, () => ({ t: `Listen to ${g.label} radio`, cat: 'Radio', hint: 'Live stations', ic: 'radio', run: () => listenRadio(g.id) }));
+    });
+    const gone = [];
+    if (tokens.some((tk) => /^(del|rem|forg)/.test(tk))) {
+      loadSaved().forEach((sv) => {
+        hit(gone, lower(`delete ability ${sv.name}`), `delete remove forget ability ${lower(sv.name)}`, 0, () => ({ t: `Delete ability “${sv.name}”`, cat: 'Yours', hint: 'Removes it from your list', ic: 'trash', danger: true, run: () => deleteSaved(sv) }));
+      });
+    }
+    return [].concat(top(found, 12), top(lists, 9), top(people, 8), top(discs, 6), top(browse, 6), top(radios, 6), top(gone, 4));
+  }
+  // Counts every kind of ability so the number the listener sees can be explained piece by piece.
+  function abilityCount() {
+    const scopes = scopeList();
+    const songs = libTracks().filter(playable);
+    const artists = new Set(), albums = new Set();
+    songs.forEach((t) => { if (t.artist) artists.add(t.artist); if (t.album) albums.add(t.album); });
+    const saved = loadSaved().length;
+    const ready = readyMade().length + saved;
+    const typed = NUMERIC.reduce((sum, f) => sum + f.count, 0);
+    const mine = 2 * songs.length + 3 * state.playlists.length + 2 * artists.size + albums.size + GENRES.length + RADIO_GENRES.length + saved;
+    const combos = builderCount(scopes);
+    return { ready, typed, mine, combos, total: ready + typed + mine + combos };
+  }
+
+  /* the launcher */
+  const abil = { root: $('#abil'), input: $('#abIn'), list: $('#abList'), foot: $('#abFoot'), status: $('#abStatus'), close: $('#abClose') };
+  const BROWSE_CATS = ['Playing', 'Queue', 'Sound', 'Sleep', 'Speed', 'Skip', 'Library', 'This song', 'Go to', 'Look'];
+  let abOpen = false, abPrev = null, abRows = [], abAt = -1, abCount = null;
+  const abText = (a) => lower(`${a.t} ${a.kw || ''} ${a.cat || ''}`);
+  // Works out whether an ability can run right now. One that cannot is shown dimmed with the reason.
+  function evalRow(a) {
+    const r = a.ok ? a.ok() : true;
+    a.off = r !== true;
+    a.why = a.off ? String(r) : '';
+    return a;
+  }
+  function browseRows() {
+    const all = readyMade();
+    const rows = [];
+    const own = all.find((a) => a.big);
+    if (own) rows.push({ a: evalRow(own) });
+    const saved = savedAbilities();
+    if (saved.length) { rows.push({ head: 'Yours' }); saved.forEach((a) => rows.push({ a: evalRow(a) })); }
+    BROWSE_CATS.forEach((cat) => {
+      const items = all.filter((a) => a.cat === cat && !a.big);
+      if (items.length) { rows.push({ head: cat }); items.forEach((a) => rows.push({ a: evalRow(a) })); }
+    });
+    return rows;
+  }
+  function searchRows(tokens) {
+    const words = tokens.filter((tk) => numOf(tk) === null);
+    const nums = tokens.map(numOf).filter((n) => n !== null);
+    const hits = [];
+    const add = (a, sc) => { if (sc) hits.push({ a, s: sc }); };
+    readyMade().forEach((a) => { if (a.fill === undefined) add(a, rankOf(lower(a.t), abText(a), tokens)); });
+    savedAbilities().forEach((a) => { const sc = rankOf(lower(a.t), abText(a), tokens); add(a, sc ? sc + 1 : 0); });
+    // "sleep 30" is one ability for that exact number, "sleep" alone lists a few common ones, and a bare number lists every ability that takes it.
+    NUMERIC.forEach((f) => {
+      if (words.length && !scoreOf(f.kw, words)) return;
+      const values = nums.length ? [f.fit(nums[0])].filter((v) => v !== null) : (words.length ? f.presets : []);
+      values.forEach((v) => {
+        const a = f.make(v);
+        a.kw = f.kw;
+        add(a, (words.length ? rankOf(lower(a.t), abText(a), words) : 11) + (nums.length ? 5 : 0));
+      });
+    });
+    libraryHits(tokens).forEach((h) => hits.push(h));
+    hits.sort((x, y) => y.s - x.s);
+    const seen = new Set(), rows = [];
+    for (let i = 0; i < hits.length && rows.length < 40; i++) {
+      const id = `${hits[i].a.cat}|${hits[i].a.t}`;
+      if (!seen.has(id)) { seen.add(id); rows.push({ a: evalRow(hits[i].a) }); }
+    }
+    if (!rows.length) rows.push({ note: `Nothing matches “${tokens.join(' ')}”. Try a song or artist name, or something like “sleep 30” or “speed 1.5”.` });
+    if (rows.length < 5) rows.push({ a: evalRow(builderAbility()) });
+    return rows;
+  }
+  // While browsing, the section header already names the category. In search results there are no headers, so the category is the subtitle.
+  function abRow(a, i, browsing) {
+    const sub = a.off ? a.why : (a.hint || (browsing ? '' : a.cat) || '');
+    return `<li class="abi${a.big ? ' big' : ''}${a.danger ? ' danger' : ''}${a.off ? ' off' : ''}" id="ab-${i}" role="option" aria-selected="false"${a.off ? ' aria-disabled="true"' : ''} data-n="${i}">${icon(a.ic || 'bolt')}<span class="abt"><b>${esc(a.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="abk" aria-hidden="true">↵</span></li>`;
+  }
+  function paintFoot() {
+    const c = abCount || (abCount = abilityCount());
+    abil.foot.innerHTML = `<b>${nfmt(c.total)}</b> abilities<br>${nfmt(c.ready)} ready-made · ${nfmt(c.typed + c.mine)} from numbers and your library · ${nfmt(c.combos)} combinations in Make your own`;
+  }
+  function setActive(i, scroll) {
+    const was = abil.list.querySelector('.abi.on');
+    if (was) { was.classList.remove('on'); was.setAttribute('aria-selected', 'false'); }
+    abAt = i;
+    const el = i >= 0 ? $(`#ab-${i}`, abil.list) : null;
+    if (el) {
+      el.classList.add('on');
+      el.setAttribute('aria-selected', 'true');
+      abil.input.setAttribute('aria-activedescendant', el.id);
+      if (scroll) el.scrollIntoView({ block: 'nearest' });
+    } else abil.input.removeAttribute('aria-activedescendant');
+  }
+  function moveActive(dir) {
+    const n = abRows.length;
+    let i = abAt;
+    for (let g = 0; g < n; g++) {
+      i = (i + dir + n) % n;
+      if (abRows[i].a) { setActive(i, true); return; }
+    }
+  }
+  function paintAbilities() {
+    const tokens = lower(abil.input.value).split(/\s+/).filter(Boolean);
+    abRows = tokens.length ? searchRows(tokens) : browseRows();
+    abil.list.innerHTML = abRows.map((r, i) => (r.head ? `<li class="abh" role="presentation">${esc(r.head)}</li>` : r.note ? `<li class="abil-none" role="presentation">${esc(r.note)}</li>` : abRow(r.a, i, !tokens.length))).join('');
+    abil.list.scrollTop = 0;
+    setActive(abRows.findIndex((r) => r.a), false);
+    abil.status.textContent = tokens.length ? plural(abRows.filter((r) => r.a).length, 'result') : '';
+    paintFoot();
+  }
+  function runRow(i) {
+    const r = abRows[i];
+    if (!r || !r.a) return;
+    const a = r.a;
+    if (a.off) { toast(a.why); return; }
+    if (a.fill !== undefined) { abil.input.value = a.fill; paintAbilities(); abil.input.focus(); return; }   // "Sleep timer…" types "sleep " for you
+    closeAbilities(true);
+    try { a.run(); } catch (e) { console.error(e); toast('That did not work. Try again.'); }
+  }
+  function openAbilities(seed) {
+    if (abOpen) return;
+    closeMenu();
+    abPrev = document.activeElement;
+    abOpen = true;
+    abCount = null;
+    abil.root.hidden = false;
+    abil.input.value = seed || '';
+    paintAbilities();
+    abil.input.focus();
+  }
+  // restore = true puts the keyboard focus back where it was, unless the ability that ran moved it somewhere else.
+  function closeAbilities(restore) {
+    if (!abOpen) return;
+    abOpen = false;
+    abil.root.hidden = true;
+    if (restore && abPrev && abPrev.focus && document.contains(abPrev)) { try { abPrev.focus(); } catch (e) { /* gone */ } }
+    abPrev = null;
+  }
+  abil.input.addEventListener('input', paintAbilities);
+  abil.root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); closeAbilities(true); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
+    else if (e.key === 'Enter' && e.target === abil.input) { e.preventDefault(); runRow(abAt); }
+    else if (e.key === 'Tab') {   // Tab moves between the box and the close button
+      e.preventDefault();
+      const f = [abil.input, abil.close];
+      const at = f.indexOf(document.activeElement);
+      f[(at + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+    }
+  });
+  abil.list.addEventListener('mousemove', (e) => { const li = e.target.closest('.abi'); if (li && +li.dataset.n !== abAt) setActive(+li.dataset.n, false); });
+  abil.list.addEventListener('click', (e) => { const li = e.target.closest('.abi'); if (li) runRow(+li.dataset.n); });
+  abil.root.addEventListener('click', (e) => { if (e.target === abil.root) closeAbilities(true); });
+  abil.close.addEventListener('click', () => closeAbilities(true));
+
   /* ---------- start ---------- */
   // The Android app calls this when it goes to the background, so audio stops with the screen.
   window.tuneboxPause = () => audio.pause();
   // The Android app calls this when Back is pressed. It returns true when the page used the press.
   window.tuneboxBack = () => {
+    if (abOpen) { closeAbilities(true); return true; }
     if (!els.modal.hidden) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); return true; }
     if (!els.menu.hidden) { closeMenu(); return true; }
     if (npOpen) { closeNowPlaying(); return true; }
